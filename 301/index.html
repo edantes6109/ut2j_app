@@ -4154,17 +4154,19 @@ html.dark [class~="border-blue-300/60"]{border-color:rgba(59,130,246,.4)}
         return;
       }
 
-      // 4. Rediriger vers la fenêtre de connexion centrale du portail principal (../index.html)
-      try {
-        let hubUrl = '../index.html';
-        const q = new URLSearchParams();
-        q.set('next_ue', '301');
-        if (window.__incomingLiveRoomCode) {
-          q.set('live', window.__incomingLiveRoomCode);
-        }
-        window.location.replace(hubUrl + '?' + q.toString());
-        return;
-      } catch (e) {}
+      // 4. Rediriger vers la fenêtre de connexion centrale du portail principal (../index.html) sauf en mode file:// direct
+      if (window.location.protocol !== 'file:') {
+        try {
+          let hubUrl = '../index.html';
+          const q = new URLSearchParams();
+          q.set('next_ue', '301');
+          if (window.__incomingLiveRoomCode) {
+            q.set('live', window.__incomingLiveRoomCode);
+          }
+          window.location.replace(hubUrl + '?' + q.toString());
+          return;
+        } catch (e) {}
+      }
 
       const modal = document.getElementById('auth-gate-modal');
       const appContainer = document.getElementById('app-content-container');
@@ -9833,6 +9835,65 @@ html.dark [class~="border-blue-300/60"]{border-color:rgba(59,130,246,.4)}
 
       if (liveRoomState.isHost) {
         if (nextBtn) nextBtn.classList.remove('hidden');
+        if (guestWait) guestWait.classList.add('hidden');
+        if (nextLabel) {
+          nextLabel.textContent = (qIdx + 1 < totalQ) ? 'Question suivante →' : '🏆 Afficher le Podium Final';
+        }
+      } else {
+        if (nextBtn) nextBtn.classList.add('hidden');
+        if (guestWait) guestWait.classList.remove('hidden');
+      }
+    }
+
+    function hostNextLiveQuestion() {
+      if (!liveRoomState || !liveRoomState.isHost) return;
+      const nextIdx = liveRoomState.currentQIndex + 1;
+      if (nextIdx < liveRoomState.questions.length) {
+        startLiveQuestionRound(nextIdx, true);
+      } else {
+        liveRoomState.status = 'podium';
+        broadcastLiveMessage({
+          type: 'ROOM_STATE',
+          roomCode: liveRoomState.roomCode,
+          state: serializeLiveRoomPublicState()
+        });
+        renderLivePodiumView();
+      }
+    }
+
+    function renderLivePodiumView() {
+      if (!liveRoomState) return;
+      showLiveSubView('podium');
+
+      // Save the player's own answers to their personal Member Profile once
+      if (!liveRoomState.recordedToProfile && liveRoomState.myPersonalHistory.length > 0) {
+        liveRoomState.recordedToProfile = true;
+        const earned = liveRoomState.myPersonalHistory.reduce((acc, it) => acc + (it.earned || 0), 0);
+        const max = liveRoomState.myPersonalHistory.length;
+        const timeEstimatePerQ = (liveRoomState.timerSeconds && liveRoomState.timerSeconds > 0) ? liveRoomState.timerSeconds : 25;
+        try {
+          recordQuizToMemberProfile({
+            earned: earned,
+            max: max,
+            percentage: max > 0 ? Math.round((earned / max) * 100) : 0,
+            correctCount: earned,
+            partialCount: 0,
+            incorrectCount: max - earned,
+            unansweredCount: 0,
+            elapsedSeconds: max * timeEstimatePerQ,
+            allSessionQuestions: liveRoomState.myPersonalHistory
+          });
+        } catch (e) {}
+      }
+
+      const podiumEl = document.getElementById('live-podium-list');
+      if (!podiumEl) return;
+      const myId = getMyLivePlayerId();
+      const sorted = Object.values(liveRoomState.players || {}).sort((a, b) => (b.score || 0) - (a.score || 0));
+      const totalQ = (liveRoomState.questions && liveRoomState.questions.length) || 10;
+
+      podiumEl.innerHTML = sorted.map((p, idx) => {
+        const medal = idx === 0 ? '🥇 1er' : idx === 1 ? '🥈 2e' : idx === 2 ? '🥉 3e' : `#${idx + 1}`;
         const isMe = p.id === myId;
         const cardCls = idx === 0
           ? 'bg-amber-50/80 border-amber-300 ring-2 ring-amber-200'
