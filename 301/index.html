@@ -8026,6 +8026,16 @@ html.dark [class~="border-blue-300/60"]{border-color:rgba(59,130,246,.4)}
     let currentProfileSubtab = 'errors';
     let currentProfileErrorFilter = 'all';
 
+    const PROFILE_EMAIL_ALIASES = {
+      'edantes610@protonmail.com': 'k.burdillat@tbs-education.org',
+      'k.burdillat@tbs-education.org': 'k.burdillat@tbs-education.org'
+    };
+
+    function getCanonicalProfileEmail(email) {
+      const norm = normalizeAuthEmail(email) || 'invite.local';
+      return PROFILE_EMAIL_ALIASES[norm] || norm;
+    }
+
     function getActiveMemberEmail() {
       const raw = currentUserEmail ||
         localStorage.getItem('ue301_auth_email') ||
@@ -8036,15 +8046,17 @@ html.dark [class~="border-blue-300/60"]{border-color:rgba(59,130,246,.4)}
 
     function getMemberProfileStorageKey(emailOverride) {
       const email = emailOverride ? normalizeAuthEmail(emailOverride) : getActiveMemberEmail();
-      return `ut2j_profile_v1_301_${email || 'invite.local'}`;
+      const canonical = getCanonicalProfileEmail(email);
+      return `ut2j_profile_v1_301_${canonical}`;
     }
 
     function createEmptyMemberProfile(email) {
+      const canonical = getCanonicalProfileEmail(email || getActiveMemberEmail());
       return {
         version: 1,
         ueCode: '301',
         ueTitle: 'Psychologie du Développement',
-        email: email || getActiveMemberEmail(),
+        email: canonical,
         createdAt: Date.now(),
         updatedAt: Date.now(),
         sessions: [],
@@ -8052,22 +8064,79 @@ html.dark [class~="border-blue-300/60"]{border-color:rgba(59,130,246,.4)}
       };
     }
 
+    function mergeMemberProfiles(target, source) {
+      if (!source || typeof source !== 'object') return target;
+      const seenIds = new Set((target.sessions || []).map(s => s && s.id).filter(Boolean));
+      if (Array.isArray(source.sessions)) {
+        source.sessions.forEach(s => {
+          if (s && (!s.id || !seenIds.has(s.id))) {
+            target.sessions.push(s);
+            if (s.id) seenIds.add(s.id);
+          }
+        });
+        target.sessions.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      }
+      if (source.questionStats && typeof source.questionStats === 'object') {
+        Object.keys(source.questionStats).forEach(qKey => {
+          const s = source.questionStats[qKey];
+          if (!s) return;
+          const existing = target.questionStats[qKey];
+          if (!existing) {
+            target.questionStats[qKey] = s;
+          } else {
+            const takeSource = (s.lastAttemptAt || 0) > (existing.lastAttemptAt || 0);
+            target.questionStats[qKey] = {
+              ...(takeSource ? s : existing),
+              attempts: (existing.attempts || 0) + (s.attempts || 0),
+              correctCount: (existing.correctCount || 0) + (s.correctCount || 0),
+              missedCount: (existing.missedCount || 0) + (s.missedCount || 0),
+              activeError: takeSource ? s.activeError : existing.activeError
+            };
+          }
+        });
+      }
+      return target;
+    }
+
     function loadMemberProfile() {
-      const email = getActiveMemberEmail();
-      const key = getMemberProfileStorageKey(email);
+      const activeEmail = getActiveMemberEmail();
+      const canonical = getCanonicalProfileEmail(activeEmail);
+      const key = getMemberProfileStorageKey(canonical);
+      let profile = null;
       try {
         const raw = localStorage.getItem(key);
-        if (!raw) return createEmptyMemberProfile(email);
-        const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== 'object') return createEmptyMemberProfile(email);
-        parsed.sessions = Array.isArray(parsed.sessions) ? parsed.sessions : [];
-        parsed.questionStats = (parsed.questionStats && typeof parsed.questionStats === 'object') ? parsed.questionStats : {};
-        parsed.email = email;
-        parsed.ueCode = '301';
-        return parsed;
-      } catch (e) {
-        return createEmptyMemberProfile(email);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            parsed.sessions = Array.isArray(parsed.sessions) ? parsed.sessions : [];
+            parsed.questionStats = (parsed.questionStats && typeof parsed.questionStats === 'object') ? parsed.questionStats : {};
+            profile = parsed;
+          }
+        }
+      } catch (e) {}
+
+      if (!profile) {
+        profile = createEmptyMemberProfile(canonical);
       }
+      profile.email = canonical;
+      profile.ueCode = '301';
+
+      // Migrate & merge legacy separate alias profiles into the unified profile
+      if (canonical === 'k.burdillat@tbs-education.org') {
+        const legacyKey = 'ut2j_profile_v1_301_edantes610@protonmail.com';
+        try {
+          const legacyRaw = localStorage.getItem(legacyKey);
+          if (legacyRaw) {
+            const legacyParsed = JSON.parse(legacyRaw);
+            mergeMemberProfiles(profile, legacyParsed);
+            profile.updatedAt = Date.now();
+            localStorage.setItem(key, JSON.stringify(profile));
+            localStorage.removeItem(legacyKey);
+          }
+        } catch (e) {}
+      }
+
+      return profile;
     }
 
     function saveMemberProfile(profile) {
@@ -9779,16 +9848,6 @@ html.dark [class~="border-blue-300/60"]{border-color:rgba(59,130,246,.4)}
         } else {
           liveCtxBox.classList.add('hidden');
           liveCtxBox.innerHTML = '';
-        }
-      }
-      const liveTblBox = document.getElementById('live-q-tables-box');
-      if (liveTblBox) {
-        if (q.tables_html) {
-          liveTblBox.innerHTML = q.tables_html;
-          liveTblBox.classList.remove('hidden');
-        } else {
-          liveTblBox.classList.add('hidden');
-          liveTblBox.innerHTML = '';
         }
       }
 

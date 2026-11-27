@@ -166,6 +166,7 @@
           <div class="pt-1 flex items-center justify-center gap-2 flex-wrap text-xs">
             <span>👉 Veuillez ouvrir la version compilée de votre choix :</span>
             <a href="../301/index.html" class="px-3 py-1 bg-white text-indigo-700 rounded-lg shadow-xs hover:bg-indigo-50 font-extrabold">UE 301</a>
+            <a href="../303/index.html" class="px-3 py-1 bg-white text-indigo-700 rounded-lg shadow-xs hover:bg-indigo-50 font-extrabold">UE 303</a>
             <a href="../304/index.html" class="px-3 py-1 bg-white text-indigo-700 rounded-lg shadow-xs hover:bg-indigo-50 font-extrabold">UE 304</a>
             <a href="../index.html" class="px-3 py-1 bg-white text-slate-800 rounded-lg shadow-xs hover:bg-slate-50 font-bold">Portail Général</a>
           </div>
@@ -317,6 +318,11 @@
           </button>
         </nav>
 
+        <button onclick="openAnnexesModal()" id="btn-header-annexes" type="button" class="hidden px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-sm flex items-center gap-1.5 whitespace-nowrap cursor-pointer" title="Ouvrir le Formulaire & les Tables de valeurs critiques (t de Student, U de Mann-Whitney, W de Wilcoxon)">
+          <span>📐</span>
+          <span>Annexes &amp; Tables</span>
+        </button>
+
         <button onclick="openLiveQuizModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-rose-600 hover:bg-rose-700 text-white shadow-sm flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
           <span>📡</span>
           <span>Quiz Live</span>
@@ -405,6 +411,8 @@
         </div>
       </div>
 
+      {{EXAM_PERIMETER_HTML}}
+
       <!-- Question Types Filter Selector Card -->
       <div class="card-white rounded-2xl p-4 sm:p-5 shadow-sm space-y-3 border-l-4 border-l-indigo-600">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -474,31 +482,39 @@
           <div id="selection-view-theme" class="space-y-4">
             <!-- Filter bar for Themes & Quick Category Navigation -->
             <div class="card-white rounded-2xl p-4 shadow-sm space-y-3">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <div class="relative flex-1">
-                  <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                  </div>
-                  <input type="text" id="theme-search-input" oninput="filterThemes()" placeholder="Rechercher un sous-thème, chapitre ou notion (ex: névrose, DSM, pulsions, 1.2)..." 
-                    class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-8 py-2 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
-                  <button type="button" id="theme-search-clear" onclick="clearThemeSearch()" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-700 hidden" title="Effacer la recherche">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                  </button>
+              <!-- Dedicated Full-Width Search Bar -->
+              <div class="relative w-full">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-indigo-500">
+                  <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 </div>
-                <div class="flex items-center gap-1.5 flex-wrap text-xs">
-                  <button type="button" onclick="toggleAllThemes(true)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold transition flex items-center gap-1 shadow-2xs" title="Tout cocher">
-                    <span class="text-emerald-600 font-bold">✓</span> Tout cocher
+                <input type="text" id="theme-search-input" oninput="filterThemes()" placeholder="Rechercher un sous-thème, chapitre ou notion (ex: névrose, DSM, pulsions, 1.2)..." 
+                  class="w-full bg-indigo-50/40 hover:bg-white focus:bg-white border-2 border-indigo-200 focus:border-indigo-500 rounded-xl pl-10 sm:pl-11 pr-20 py-2.5 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 shadow-2xs transition">
+                <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center gap-1.5">
+                  <button type="button" id="theme-search-clear" onclick="clearThemeSearch()" class="px-2 py-1 rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-700 text-[11px] font-bold hidden transition cursor-pointer" title="Effacer la recherche">
+                    ✕ Effacer
                   </button>
-                  <button type="button" onclick="toggleAllThemes(false)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 font-semibold transition flex items-center gap-1 shadow-2xs" title="Tout décocher">
-                    <span class="text-rose-500 font-bold">✕</span> Tout décocher
-                  </button>
-                  <button type="button" id="btn-toggle-accordions" onclick="toggleAllAccordions()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold transition flex items-center gap-1 shadow-2xs" title="Replier ou déplier tous les chapitres">
-                    <span id="accordion-toggle-icon">▲</span> <span id="accordion-toggle-label">Replier tout</span>
-                  </button>
-                  <span class="hidden md:inline-flex items-center gap-1 text-[11px] text-slate-500 bg-slate-100 border border-slate-200 px-2.5 py-1.5 rounded-lg select-none" title="Maintenez la touche Maj (Shift) enfoncée et cliquez sur un autre chapitre ou sous-thème pour sélectionner toute la plage">
-                    <kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[10px] font-mono font-bold text-slate-700 shadow-2xs">Maj ⇧</kbd> + Clic : sélection de plage
+                  <span id="theme-search-shortcut-hint" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-mono font-bold text-slate-400 pointer-events-none select-none" title="Appuyez sur / pour rechercher rapidement">
+                    /
                   </span>
                 </div>
+              </div>
+
+              <!-- Action Buttons Row -->
+              <div class="flex items-center justify-between gap-2 flex-wrap text-xs">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <button type="button" onclick="toggleAllThemes(true)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold transition flex items-center gap-1 shadow-2xs cursor-pointer" title="Tout cocher">
+                    <span class="text-emerald-600 font-bold">✓</span> Tout cocher
+                  </button>
+                  <button type="button" onclick="toggleAllThemes(false)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 font-semibold transition flex items-center gap-1 shadow-2xs cursor-pointer" title="Tout décocher">
+                    <span class="text-rose-500 font-bold">✕</span> Tout décocher
+                  </button>
+                  <button type="button" id="btn-toggle-accordions" onclick="toggleAllAccordions()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold transition flex items-center gap-1 shadow-2xs cursor-pointer" title="Replier ou déplier tous les chapitres">
+                    <span id="accordion-toggle-icon">▲</span> <span id="accordion-toggle-label">Replier tout</span>
+                  </button>
+                </div>
+                <span class="hidden md:inline-flex items-center gap-1 text-[11px] text-slate-500 bg-slate-100 border border-slate-200 px-2.5 py-1.5 rounded-lg select-none" title="Maintenez la touche Maj (Shift) enfoncée et cliquez sur un autre chapitre ou sous-thème pour sélectionner toute la plage">
+                  <kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[10px] font-mono font-bold text-slate-700 shadow-2xs">Maj ⇧</kbd> + Clic : sélection de plage
+                </span>
               </div>
 
               <!-- Live search feedback banner -->
@@ -641,19 +657,23 @@
           <div id="selection-view-source" class="space-y-4 hidden">
             <!-- Filter bar for Sources -->
             <div class="card-white rounded-2xl p-4 shadow-sm space-y-3">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="relative flex-1">
-                  <input type="text" id="source-search-input" oninput="filterSources()" placeholder="Filtrer une annale (ex: 2024-2025, 2023, rattrapage, docx, pdf)..." 
-                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <div class="relative w-full">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-indigo-500">
+                  <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 </div>
-                <div class="flex items-center gap-2 text-xs">
-                  <button onclick="toggleAllSources(true)" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200 font-semibold transition">
-                    Tout cocher
-                  </button>
-                  <button onclick="toggleAllSources(false)" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 font-semibold transition">
-                    Tout décocher
-                  </button>
-                </div>
+                <input type="text" id="source-search-input" oninput="filterSources()" placeholder="Filtrer une annale (ex: 2024-2025, 2023, rattrapage, docx, pdf)..." 
+                  class="w-full bg-indigo-50/40 hover:bg-white focus:bg-white border-2 border-indigo-200 focus:border-indigo-500 rounded-xl pl-10 sm:pl-11 pr-10 py-2.5 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 shadow-2xs transition">
+                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-mono font-bold text-slate-400 pointer-events-none select-none absolute right-2.5 top-1/2 -translate-y-1/2" title="Appuyez sur / pour rechercher rapidement">
+                  /
+                </span>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <button onclick="toggleAllSources(true)" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200 font-semibold transition cursor-pointer">
+                  Tout cocher
+                </button>
+                <button onclick="toggleAllSources(false)" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 font-semibold transition cursor-pointer">
+                  Tout décocher
+                </button>
               </div>
             </div>
 
@@ -850,7 +870,7 @@
               <span class="px-2.5 py-0.5 rounded-full text-xs font-bold hidden" id="quiz-ai-badge">
                 🤖 Question IA
               </span>
-              <span class="text-xs text-slate-500 font-medium" id="quiz-source-badge">
+              <span onclick="openAnnaleForCurrentQuizQuestion()" class="text-xs text-slate-500 font-medium" id="quiz-source-badge">
                 Source : Annale
               </span>
               <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border hidden" id="quiz-correction-source-badge">
@@ -866,6 +886,14 @@
           </div>
 
           <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="openAnnaleForCurrentQuizQuestion()" id="btn-quiz-view-annale" type="button" class="hidden px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50/80 hover:bg-indigo-100 text-xs font-bold text-indigo-800 transition flex items-center gap-1.5 shadow-xs cursor-pointer" title="Afficher toutes les questions et textes de cette annale dans l'ordre original pour voir si des questions sont liées entre elles">
+              <span>📄</span>
+              <span>Voir toute l'annale</span>
+            </button>
+            <button onclick="openAnnexesModalForCurrentQuestion()" id="btn-quiz-annexes" type="button" class="hidden px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-900 transition flex items-center gap-1.5 shadow-xs cursor-pointer" title="Consulter les tables de valeurs critiques (Student, Mann-Whitney, Wilcoxon) et le formulaire">
+              <span>📐</span>
+              <span>Annexes &amp; Tables</span>
+            </button>
             <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-mono font-bold text-slate-800 transition-colors shadow-xs" id="quiz-timer-box" title="Chronomètre / Temps restant">
               <span id="quiz-timer-icon">⏱️</span>
               <span id="quiz-timer-mode-label" class="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-500 mr-0.5">Chrono</span>
@@ -911,12 +939,33 @@
             <span class="text-xs font-bold uppercase tracking-wider text-indigo-700" id="quiz-q-label">Énoncé</span>
             <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 hidden" id="quiz-q-points"></span>
           </div>
-          <h2 class="text-base sm:text-lg font-bold text-slate-900 mt-1.5 leading-relaxed" id="quiz-question-text">
+          <!-- Exercise Context Box (shown when question belongs to a case exercise) -->
+          <div id="quiz-context-box" class="hidden mt-2.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200 border-l-4 border-l-indigo-500 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-1">
+            <div class="font-extrabold text-indigo-900 text-xs uppercase tracking-wide flex items-center gap-1.5" id="quiz-context-title">
+              <span>📋</span> <span>Contexte de l'exercice</span>
+            </div>
+            <div id="quiz-context-text" class="whitespace-pre-line text-slate-800"></div>
+          </div>
+          <!-- Statistical / Jamovi Tables Box (shown when question includes tables) -->
+          <div id="quiz-tables-box" class="hidden mt-3 p-3.5 sm:p-4 rounded-xl bg-white border border-slate-300 shadow-2xs overflow-x-auto space-y-3 text-slate-900">
+          </div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 mt-2.5 leading-relaxed whitespace-pre-line" id="quiz-question-text">
             Chargement...
           </h2>
           <p class="text-xs text-slate-500 mt-1 italic" id="quiz-instructions-text">
             * Cochez la ou les propositions exactes.
           </p>
+          <!-- Contextual Annexes Banner (shown automatically on questions needing statistical tables/formulas) -->
+          <div id="quiz-annexes-context-banner" class="hidden mt-3 p-2.5 sm:px-3.5 rounded-xl bg-amber-50/90 border border-amber-300 flex items-center justify-between gap-3 flex-wrap">
+            <div class="flex items-center gap-2 text-xs text-amber-950">
+              <span class="text-base">📐</span>
+              <span id="quiz-annexes-context-text" class="font-medium">Cette question fait référence aux <strong>annexes statistiques</strong> (formulaire &amp; tables de valeurs critiques).</span>
+            </div>
+            <button type="button" onclick="openAnnexesModalForCurrentQuestion()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs shadow-2xs transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+              <span>📊 Ouvrir l'annexe correspondante</span>
+              <span>→</span>
+            </button>
+          </div>
         </div>
 
         <!-- QCM Options Container -->
@@ -2227,6 +2276,64 @@
   <input type="file" id="ai-import-file-input" accept=".json" class="hidden" onchange="importAiQuestionsJsonFile(event)">
 
   <!-- ============================================================== -->
+  <!-- FULL ANNALE / EXAM CONTEXT VIEWER MODAL                        -->
+  <!-- ============================================================== -->
+  <div id="annale-viewer-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-5 hidden" onclick="if(event.target===this) closeAnnaleViewerModal()">
+    <div class="card-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+
+      <!-- Modal Header -->
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex items-start sm:items-center justify-between gap-3 bg-gradient-to-r from-indigo-50 via-white to-slate-50">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg font-extrabold shadow-xs shrink-0">
+            📄
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="annale-viewer-title" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">
+                Sujet complet de l'annale
+              </h3>
+              <span id="annale-viewer-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">
+                20 questions
+              </span>
+            </div>
+            <p id="annale-viewer-subtitle" class="text-xs text-slate-500 mt-0.5">
+              Ordre original de l'épreuve • Permet de vérifier le contexte et les questions liées entre elles (ex: Q4→Q6, Q7→Q8, Q10→Q11)
+            </p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAnnaleViewerModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center transition cursor-pointer shrink-0" title="Fermer (Échap)">
+          ✕
+        </button>
+      </div>
+
+      <!-- Optional Document Switcher (if a recurring question belongs to multiple annales) & Options Toggle -->
+      <div class="px-4 sm:px-5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3 flex-wrap">
+        <div id="annale-viewer-doc-tabs" class="flex items-center gap-1.5 flex-wrap text-xs">
+          <!-- Populated dynamically if question spans multiple documents -->
+        </div>
+        <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none ml-auto">
+          <input type="checkbox" id="annale-viewer-show-choices" checked onchange="rerenderCurrentAnnaleViewer()" class="rounded border-slate-300 text-indigo-600 h-3.5 w-3.5 cursor-pointer">
+          <span>Afficher les propositions (A-E)</span>
+        </label>
+      </div>
+
+      <!-- Modal Body: Ordered List of All Questions in the Annale -->
+      <div id="annale-viewer-list" class="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex-1 space-y-3 bg-slate-50/40">
+        <!-- Dynamically populated -->
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-3.5 sm:px-5 border-t border-slate-200 bg-white flex items-center justify-between gap-3 text-xs text-slate-500">
+        <span>💡 Astuce : la question en cours est encadrée en bleu pour repérer immédiatement les énoncés qui la précèdent ou la suivent.</span>
+        <button type="button" onclick="closeAnnaleViewerModal()" class="px-4 py-1.5 rounded-xl border border-slate-300 bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 transition cursor-pointer shrink-0">
+          Fermer
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
   <!-- LIVE MULTIPLAYER QUIZ ARENA MODAL (KAHOOT-STYLE)               -->
   <!-- ============================================================== -->
   <div id="live-quiz-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-5 hidden">
@@ -2421,7 +2528,9 @@
 
           <!-- Question Text -->
           <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 space-y-3 shadow-2xs">
-            <p id="live-q-text" class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
+            <div id="live-q-context-box" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 border-l-4 border-l-indigo-500 text-xs text-slate-700 leading-relaxed space-y-1"></div>
+            <div id="live-q-tables-box" class="hidden p-3 rounded-xl bg-white border border-slate-300 shadow-2xs overflow-x-auto space-y-2.5 text-slate-900"></div>
+            <p id="live-q-text" class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug whitespace-pre-line">
               Question...
             </p>
             <p class="text-xs text-slate-500">
@@ -2517,6 +2626,674 @@
         </div>
 
       </div>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- ANNEXES & STATISTICAL TABLES MODAL (UE 303)                    -->
+  <!-- ============================================================== -->
+  <div id="annexes-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-5 hidden" role="dialog" aria-modal="true" aria-label="Annexes : Formulaire et Tables Statistiques">
+    <div class="card-white rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+
+      <!-- Modal Header -->
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-gradient-to-r from-amber-50 via-white to-indigo-50">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center text-lg font-extrabold shadow-xs">
+            📐
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">
+                Annexes Officielles • Formulaire &amp; Tables de Valeurs Critiques (α = .05)
+              </h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-800 border border-indigo-200">
+                UE 303 • S. Perrissol
+              </span>
+            </div>
+            <p class="text-xs text-slate-500">
+              Documents fournis lors de l'examen officiel sur Iris-Exams (Formules, Table du <em>t</em> de Student, Table du <em>U</em> de Mann-Whitney, Table du <em>W</em> de Wilcoxon)
+            </p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAnnexesModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center transition cursor-pointer" title="Fermer (Échap)">
+          ✕
+        </button>
+      </div>
+
+      <!-- Sub-tabs Navigation -->
+      <div class="px-4 sm:px-6 pt-3 pb-2 border-b border-slate-200 bg-slate-50 flex items-center gap-1.5 overflow-x-auto custom-scrollbar">
+        <button type="button" onclick="switchAnnexesTab('formules')" id="annexes-tab-btn-formules" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 whitespace-nowrap bg-indigo-600 text-white shadow-2xs cursor-pointer">
+          <span>🧮</span>
+          <span>1. Formulaire &amp; Règles</span>
+        </button>
+        <button type="button" onclick="switchAnnexesTab('student')" id="annexes-tab-btn-student" class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer">
+          <span>📈</span>
+          <span>2. Table du <em>t</em> de Student</span>
+        </button>
+        <button type="button" onclick="switchAnnexesTab('mann')" id="annexes-tab-btn-mann" class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer">
+          <span>⚖️</span>
+          <span>3. Table du <em>U</em> de Mann-Whitney</span>
+        </button>
+        <button type="button" onclick="switchAnnexesTab('wilcoxon')" id="annexes-tab-btn-wilcoxon" class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer">
+          <span>🔄</span>
+          <span>4. Table du <em>W</em> de Wilcoxon</span>
+        </button>
+        <button type="button" onclick="switchAnnexesTab('signe')" id="annexes-tab-btn-signe" class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer">
+          <span>➕</span>
+          <span>5. Test du Signe &amp; Loi Normale</span>
+        </button>
+        <button type="button" onclick="switchAnnexesTab('jamovi')" id="annexes-tab-btn-jamovi" class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer">
+          <span>💻</span>
+          <span>6. TP Jamovi (CSV &amp; Corrigés)</span>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex-1 space-y-5 text-xs">
+
+        <!-- ========================================== -->
+        <!-- TAB 1: FORMULAIRE & RÈGLES DE DÉCISION     -->
+        <!-- ========================================== -->
+        <div id="annexes-panel-formules" class="space-y-4">
+          <div class="p-3.5 rounded-2xl bg-indigo-50 border-2 border-indigo-300 text-indigo-950 space-y-1">
+            <div class="font-extrabold flex items-center gap-2 text-xs sm:text-sm text-indigo-900">
+              <span>📧</span>
+              <span>Information officielle de l'enseignant (S. Perrissol) — Tailles d'effet :</span>
+            </div>
+            <p class="text-xs text-slate-800 leading-relaxed">
+              <strong class="text-rose-700">✗ Retiré du programme :</strong> Tous les éléments relatifs au <strong>calcul</strong> des tailles d'effet (les 3 <em>d</em> de Cohen pour les 3 <em>t</em> de Student et les 2 <em>r<sub>rb</sub></em> des tests de Mann-Whitney et de Wilcoxon) sont retirés du programme.<br>
+              <strong class="text-emerald-800">✓ Maintenu à l'examen :</strong> Il faut en revanche être capable de les <strong>présenter aux normes APA à partir des tableaux de Jamovi</strong> (<strong>penser à enlever le signe négatif !</strong> ex : <em>d</em> = −0.506 → <code>d = 0.506</code>) et de les <strong>analyser</strong> (taille d'effet <em>petite, moyenne ou grande</em>).
+            </p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 space-y-1.5">
+            <div class="font-extrabold flex items-center gap-2 text-xs sm:text-sm">
+              <span>⚠️</span>
+              <span>Règle d'or de comparaison à la valeur critique de la table (au seuil α = .05) :</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+              <div class="p-2.5 rounded-xl bg-white border border-amber-200">
+                <div class="font-bold text-indigo-800">Tests paramétriques (<em>t</em> de Student) :</div>
+                <p class="mt-0.5 text-slate-700">On <strong>rejette H0</strong> (<em>p</em> &lt; .05) si : <strong class="text-emerald-700 font-mono">|t calculé| ≥ t table</strong></p>
+                <p class="text-[11px] text-slate-500">Si |t calculé| &lt; t table → on <strong>ne peut pas rejeter H0</strong> (<em>p</em> &gt; .05).</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white border border-amber-200">
+                <div class="font-bold text-rose-800">Tests non paramétriques (<em>U</em> de Mann-Whitney &amp; <em>W</em> de Wilcoxon) :</div>
+                <p class="mt-0.5 text-slate-700">On <strong>rejette H0</strong> (<em>p</em> &lt; .05) si : <strong class="text-emerald-700 font-mono">U calculé ≤ U table</strong> (ou <strong class="text-emerald-700 font-mono">W calculé ≤ W table</strong>)</p>
+                <p class="text-[11px] text-slate-500">On retient toujours le <strong>plus petit</strong> des deux U (ou des deux W). S'il est supérieur à la table → on ne rejette pas H0.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- 1. t de Student échantillons indépendants -->
+            <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-indigo-700 text-xs sm:text-sm">1. <em>t</em> de Student (Échantillons indépendants)</span>
+                <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 font-mono font-bold text-[11px]">ddl = n1 + n2 − 2</span>
+              </div>
+              <p class="text-slate-600 text-[11px]">Conditions : VI dichotomique inter-sujets, VD d'intervalles, normalité (Shapiro-Wilk <em>p</em> ≥ .05) et homogénéité des variances (Levene <em>p</em> ≥ .05 ; sinon <em>t</em> de Welch).</p>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs space-y-1.5 text-slate-900">
+                <div><strong>t</strong> = |M1 − M2| / √[ sp² × (1/n1 + 1/n2) ]</div>
+                <div><strong>sp²</strong> = [ (n1 − 1)×SD1² + (n2 − 1)×SD2² ] / (n1 + n2 − 2)</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-indigo-50/50 border border-indigo-100 space-y-1">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="font-bold text-indigo-900">Taille de l'effet : <em>d</em> de Cohen</span>
+                  <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]">Calcul retiré du programme • Lecture Jamovi &amp; APA uniquement</span>
+                </div>
+                <div class="text-[11px] text-slate-700">• Sur Jamovi : <strong>enlever le signe négatif</strong> aux normes APA (avec un 0 devant le point si <em>d</em> &lt; 1, ex : <code>d = 0.51</code>).</div>
+                <div class="text-[11px] text-slate-700 font-semibold pt-0.5">Seuils d'analyse : <strong>Petit</strong> [0.20 ; 0.50[ • <strong>Moyen</strong> [0.50 ; 0.80[ • <strong>Grand</strong> ≥ 0.80</div>
+                <div class="font-mono text-[10px] text-slate-400 line-through">Formules (hors programme) : d = |M1 − M2| / [(SD1 + SD2)/2] ou |M1 − M2| / sp</div>
+              </div>
+            </div>
+
+            <!-- 2. U de Mann-Whitney -->
+            <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-indigo-700 text-xs sm:text-sm">2. <em>U</em> de Mann-Whitney (Éch. indépendants)</span>
+                <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 font-mono font-bold text-[11px]">Table : (n1, n2)</span>
+              </div>
+              <p class="text-slate-600 text-[11px]">Conditions : VI dichotomique inter-sujets, VD ordinale (ou VD d'intervalles si Shapiro-Wilk <em>p</em> &lt; .05). Classer tous les N = n1 + n2 scores par ordre croissant (rangs moyens pour les ex-aequo).</p>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs space-y-1 text-slate-900">
+                <div><strong>U1</strong> = n1×n2 + [ n1(n1 + 1) / 2 ] − S1</div>
+                <div><strong>U2</strong> = n1×n2 + [ n2(n2 + 1) / 2 ] − S2 = n1×n2 − U1</div>
+                <div><strong>U</strong> = min(U1 ; U2) &nbsp;<span class="text-slate-500">(S1, S2 = sommes des rangs)</span></div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-indigo-50/50 border border-indigo-100 space-y-1">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="font-bold text-indigo-900">Taille de l'effet : Corrélation entre rangs bisériés (<em>r<sub>rb</sub></em>)</span>
+                  <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]">Calcul retiré • Lecture Jamovi &amp; APA uniquement</span>
+                </div>
+                <div class="text-[11px] text-slate-700">• Sur Jamovi (Mann-Whitney &amp; Wilcoxon) : <strong>enlever le signe négatif</strong> et écrire sans 0 devant le point aux normes APA (ex : <code>rrb = .43</code>).</div>
+                <div class="text-[11px] text-slate-700 font-semibold">Seuils d'analyse : <strong>Petit</strong> [.01 ; .30[ • <strong>Moyen</strong> [.30 ; .50[ • <strong>Grand</strong> [.50 ; 1]</div>
+              </div>
+            </div>
+
+            <!-- 3. t de Student échantillons appariés & échantillon unique -->
+            <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-teal-700 text-xs sm:text-sm">3. <em>t</em> de Student (Appariés &amp; Éch. unique)</span>
+                <span class="px-2 py-0.5 rounded bg-teal-50 text-teal-800 font-mono font-bold text-[11px]">ddl = N − 1</span>
+              </div>
+              <p class="text-slate-600 text-[11px]">Conditions : VD d'intervalles + normalité (Shapiro-Wilk <em>p</em> ≥ .05). <strong>Attention :</strong> pas de test de Levene en échantillons appariés ni en échantillon unique !</p>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs space-y-1.5 text-slate-900">
+                <div>• Appariés : <strong>t</strong> = |M_diff| / (SD_diff / √N) &nbsp;(avec d_i = x1_i − x2_i)</div>
+                <div>• Éch. unique : <strong>t</strong> = |M − µ0| / (SD / √N) &nbsp;(µ0 = valeur prédite)</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-teal-50/50 border border-teal-100 space-y-1">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="font-bold text-teal-900">Taille de l'effet (<em>d</em> de Cohen apparié &amp; unique) :</span>
+                  <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]">Calcul retiré • Lecture Jamovi &amp; APA uniquement</span>
+                </div>
+                <div class="text-[11px] text-slate-700">• Lire directement la colonne <em>Cohen's d</em> du tableau Jamovi, <strong>enlever le signe négatif</strong> et qualifier la taille (petite ≥ 0.20, moyenne ≥ 0.50, grande ≥ 0.80).</div>
+                <div class="font-mono text-[10px] text-slate-400 line-through">Formule (hors programme) : d = |t| / √N</div>
+              </div>
+            </div>
+
+            <!-- 4. W des rangs signés de Wilcoxon -->
+            <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-teal-700 text-xs sm:text-sm">4. <em>W</em> de Wilcoxon (Échantillons appariés)</span>
+                <span class="px-2 py-0.5 rounded bg-teal-50 text-teal-800 font-mono font-bold text-[11px]">N = nb diff. ≠ 0</span>
+              </div>
+              <p class="text-slate-600 text-[11px]">Conditions : VI dichotomique intra-sujets (mesures répétées), VD ordinale (ou d'intervalles non normale).</p>
+              <ol class="list-decimal list-inside text-[11px] text-slate-700 space-y-1 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                <li>Calculer les différences <strong>d = Avant − Après</strong> pour chaque sujet.</li>
+                <li><strong>Supprimer les différences nulles (d = 0)</strong> → il reste <strong>N</strong> différences non nulles (c'est ce <strong>N réduit</strong> qu'on lit dans la table !).</li>
+                <li>Classer les valeurs absolues <strong>|d|</strong> par ordre croissant (attribuer le rang moyen en cas d'ex-aequo).</li>
+                <li>Sommer les rangs des d positifs (<strong>W+</strong>) et des d négatifs (<strong>W−</strong>) : <strong>W = min(W+ ; W−)</strong>.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: TABLE DU T DE STUDENT               -->
+        <!-- ========================================== -->
+        <div id="annexes-panel-student" class="hidden space-y-3">
+          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="text-indigo-950">
+              <strong>Table des valeurs critiques du <em>t</em> de Student</strong> • Seuil α = .05 • Règle : on rejette H0 si <strong class="font-mono text-emerald-700">|t calculé| ≥ t table</strong>
+            </div>
+            <div class="font-mono text-[11px] font-bold text-indigo-800 bg-white px-2.5 py-1 rounded-lg border border-indigo-200">
+              Indépendants : ddl = n1 + n2 − 2 &nbsp;|&nbsp; Appariés / Unique : ddl = N − 1
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-center text-xs border-collapse">
+                <thead class="bg-slate-100 text-slate-700 font-extrabold border-b border-slate-200">
+                  <tr>
+                    <th class="py-2 px-3 border-r border-slate-200">ddl (df)</th>
+                    <th class="py-2 px-3 bg-indigo-50/70 text-indigo-900 border-r border-slate-200">Unilatéral (α = .05)</th>
+                    <th class="py-2 px-3 bg-amber-50/70 text-amber-900">Bilatéral (α = .05)</th>
+                    <th class="py-2 px-3 text-slate-400 font-normal">Bilatéral (.01)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 font-mono">
+                  <tr><td class="py-1.5 font-bold bg-slate-50">1</td><td>6.314</td><td>12.706</td><td class="text-slate-400">63.657</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">2</td><td>2.920</td><td>4.303</td><td class="text-slate-400">9.925</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">3</td><td>2.353</td><td>3.182</td><td class="text-slate-400">5.841</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">4</td><td>2.132</td><td>2.776</td><td class="text-slate-400">4.604</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">5</td><td>2.015</td><td>2.571</td><td class="text-slate-400">4.032</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">6</td><td>1.943</td><td>2.447</td><td class="text-slate-400">3.707</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">7</td><td>1.895</td><td>2.365</td><td class="text-slate-400">3.499</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">8</td><td>1.860</td><td>2.306</td><td class="text-slate-400">3.355</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">9</td><td>1.833</td><td>2.262</td><td class="text-slate-400">3.250</td></tr>
+                  <tr class="bg-amber-50/40"><td class="py-1.5 font-bold bg-slate-50">10</td><td class="font-bold text-indigo-700">1.812</td><td class="font-bold text-amber-800">2.228</td><td class="text-slate-400">3.169</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">11</td><td>1.796</td><td>2.201</td><td class="text-slate-400">3.106</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">12</td><td>1.782</td><td>2.179</td><td class="text-slate-400">3.055</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">13</td><td>1.771</td><td>2.160</td><td class="text-slate-400">3.012</td></tr>
+                  <tr class="bg-amber-50/40"><td class="py-1.5 font-bold bg-slate-50">14</td><td class="font-bold text-indigo-700">1.761</td><td class="font-bold text-amber-800">2.145</td><td class="text-slate-400">2.977</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">15</td><td>1.753</td><td>2.131</td><td class="text-slate-400">2.947</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">16</td><td>1.746</td><td>2.120</td><td class="text-slate-400">2.921</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">17</td><td>1.740</td><td>2.110</td><td class="text-slate-400">2.898</td></tr>
+                  <tr class="bg-amber-50/40"><td class="py-1.5 font-bold bg-slate-50">18</td><td class="font-bold text-indigo-700">1.734</td><td class="font-bold text-amber-800">2.101</td><td class="text-slate-400">2.878</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-center text-xs border-collapse">
+                <thead class="bg-slate-100 text-slate-700 font-extrabold border-b border-slate-200">
+                  <tr>
+                    <th class="py-2 px-3 border-r border-slate-200">ddl (df)</th>
+                    <th class="py-2 px-3 bg-indigo-50/70 text-indigo-900 border-r border-slate-200">Unilatéral (α = .05)</th>
+                    <th class="py-2 px-3 bg-amber-50/70 text-amber-900">Bilatéral (α = .05)</th>
+                    <th class="py-2 px-3 text-slate-400 font-normal">Bilatéral (.01)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 font-mono">
+                  <tr><td class="py-1.5 font-bold bg-slate-50">19</td><td>1.729</td><td>2.093</td><td class="text-slate-400">2.861</td></tr>
+                  <tr class="bg-amber-50/40"><td class="py-1.5 font-bold bg-slate-50">20</td><td class="font-bold text-indigo-700">1.725</td><td class="font-bold text-amber-800">2.086</td><td class="text-slate-400">2.845</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">21</td><td>1.721</td><td>2.080</td><td class="text-slate-400">2.831</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">22</td><td>1.717</td><td>2.074</td><td class="text-slate-400">2.819</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">23</td><td>1.714</td><td>2.069</td><td class="text-slate-400">2.807</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">24</td><td>1.711</td><td>2.064</td><td class="text-slate-400">2.797</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">25</td><td>1.708</td><td>2.060</td><td class="text-slate-400">2.787</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">26</td><td>1.706</td><td>2.056</td><td class="text-slate-400">2.779</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">27</td><td>1.703</td><td>2.052</td><td class="text-slate-400">2.771</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">28</td><td>1.701</td><td>2.048</td><td class="text-slate-400">2.763</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">29</td><td>1.699</td><td>2.045</td><td class="text-slate-400">2.756</td></tr>
+                  <tr class="bg-amber-50/40"><td class="py-1.5 font-bold bg-slate-50">30</td><td class="font-bold text-indigo-700">1.697</td><td class="font-bold text-amber-800">2.042</td><td class="text-slate-400">2.750</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">35</td><td>1.690</td><td>2.030</td><td class="text-slate-400">2.724</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">40</td><td>1.684</td><td>2.021</td><td class="text-slate-400">2.704</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">45</td><td>1.679</td><td>2.014</td><td class="text-slate-400">2.690</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">50</td><td>1.676</td><td>2.009</td><td class="text-slate-400">2.678</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">60</td><td>1.671</td><td>2.000</td><td class="text-slate-400">2.660</td></tr>
+                  <tr><td class="py-1.5 font-bold bg-slate-50">∞ (Z)</td><td>1.645</td><td>1.960</td><td class="text-slate-400">2.576</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: TABLE DU U DE MANN-WHITNEY          -->
+        <!-- ========================================== -->
+        <div id="annexes-panel-mann" class="hidden space-y-4">
+          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="text-indigo-950">
+              <strong>Tables des valeurs critiques du <em>U</em> de Mann-Whitney (α = .05)</strong> • Règle : on rejette H0 si <strong class="font-mono text-emerald-700">U calculé ≤ U table</strong>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="toggleMannTableSide('uni')" id="btn-mann-uni" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white cursor-pointer">Test Unilatéral (.05)</button>
+              <button type="button" onclick="toggleMannTableSide('bi')" id="btn-mann-bi" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 cursor-pointer">Test Bilatéral (.05)</button>
+            </div>
+          </div>
+
+          <!-- Unilatéral Mann-Whitney -->
+          <div id="mann-table-uni-container" class="space-y-1.5">
+            <div class="text-xs font-extrabold text-indigo-800">▸ Table pour un test UNILATÉRAL (α = .05) — Croisez n1 (colonnes) et n2 (lignes) :</div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-center text-[11px] border-collapse font-mono">
+                <thead class="bg-slate-100 text-slate-800 font-bold border-b border-slate-200">
+                  <tr>
+                    <th class="py-1.5 px-1.5 bg-indigo-100 text-indigo-950">n2 \ n1</th>
+                    <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th><th>16</th><th>17</th><th>18</th><th>19</th><th>20</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr><td class="font-bold bg-slate-50 py-1">2</td><td>-</td><td>-</td><td>-</td><td>-</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>2</td><td>2</td><td>2</td><td>3</td><td>3</td><td>3</td><td>4</td><td>4</td><td>4</td></tr>
+                  <tr><td class="font-bold bg-slate-50 py-1">3</td><td>-</td><td>-</td><td>0</td><td>0</td><td>1</td><td>2</td><td>2</td><td>3</td><td>3</td><td>4</td><td>5</td><td>5</td><td>6</td><td>7</td><td>7</td><td>8</td><td>9</td><td>9</td><td>10</td><td>11</td></tr>
+                  <tr><td class="font-bold bg-slate-50 py-1">4</td><td>-</td><td>-</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td></tr>
+                  <tr class="bg-amber-50/40"><td class="font-bold bg-slate-50 py-1">5</td><td>-</td><td>0</td><td>1</td><td>2</td><td class="font-bold text-indigo-700">4</td><td class="font-bold text-indigo-700">5</td><td>6</td><td>8</td><td>9</td><td>11</td><td>12</td><td>13</td><td>15</td><td>16</td><td>18</td><td>19</td><td>20</td><td>22</td><td>23</td><td>25</td></tr>
+                  <tr class="bg-amber-50/40"><td class="font-bold bg-slate-50 py-1">6</td><td>-</td><td>0</td><td>2</td><td>3</td><td class="font-bold text-indigo-700">5</td><td>7</td><td>8</td><td>10</td><td>12</td><td>14</td><td>16</td><td>17</td><td>19</td><td>21</td><td>23</td><td>25</td><td>26</td><td>28</td><td>30</td><td>32</td></tr>
+                  <tr><td class="font-bold bg-slate-50 py-1">7</td><td>-</td><td>0</td><td>2</td><td>4</td><td>6</td><td>8</td><td>11</td><td>13</td><td>15</td><td>17</td><td>19</td><td>21</td><td>24</td><td>26</td><td>28</td><td>30</td><td>33</td><td>35</td><td>37</td><td>39</td></tr>
+                  <tr><td class="font-bold bg-slate-50 py-1">8</td><td>-</td><td>1</td><td>3</td><td>5</td><td>8</td><td>10</td><td>13</td><td>15</td><td>18</td><td>20</td><td>23</td><td>26</td><td>28</td><td>31</td><td>33</td><td>36</td><td>39</td><td>41</td><td>44</td><td>47</td></tr>
+                  <tr><td class="font-bold bg-slate-50 py-1">9</td><td>-</td><td>1</td><td>3</td><td>6</td><td>9</td><td>12</td><td>15</td><td>18</td><td>21</td><td>24</td><td>27</td><td>30</td><td>33</td><td>36</td><td>39</td><td>42</td><td>45</td><td>48</td><td>51</td><td>54</td></tr>
+                  <tr><td class="font-bold bg-slate-50 py-1">10</td><td>-</td><td>1</td><td>4</td><td>7</td><td>11</td><td>14</td><td>17</td><td>20</td><td>24</td><td>27</td><td>31</td><td>34</td><td>37</td><td>41</td><td>44</td><td>48</td><td>51</td><td>55</td><td>58</td><td>62</td></tr>
+                  <tr><td class="font-bold bg-slate-50 py-1">11</td><td>-</td><td>1</td><td>5</td><td>8</td><td>12</td><td>16</td><td>19</td><td>23</td><td>27</td><td>31</td><td>34</td><td>38</td><td>42</td><td>46</td><td>50</td><td>54</td><td>57</td><td>61</td><td>65</td><td>69</td></tr>
+                  <tr><td class="font-bold bg-slate-50 py-1">12</td><td>-</td><td>2</td><td>5</td><td>9</td><td>13</td><td>17</td><td>21</td><td>26</td><td>30</td><td>34</td><td>38</td><td>42</td><td>47</td><td>51</td><td>55</td><td>60</td><td>64</td><td>68</td><td>72</td><td>77</td></tr>
+                  <tr><td class="font-bold bg-slate-50 py-1">13</td><td>-</td><td>2</td><td>6</td><td>10</td><td>15</td><td>19</td><td>24</td><td>28</td><td>33</td><td>37</td><td>42</td><td>47</td><td>51</td><td>56</td><td>61</td><td>65</td><td>70</td><td>75</td><td>80</td><td>84</td></tr>
+                  <tr><td class="font-bold bg-slate-50 py-1">14</td><td>-</td><td>2</td><td>7</td><td>11</td><td>16</td><td>21</td><td>26</td><td>31</td><td>36</td><td>41</td><td>46</td><td>51</td><td>56</td><td>61</td><td>66</td><td>71</td><td>77</td><td>82</td><td>87</td><td>92</td></tr>
+                  <tr class="bg-amber-50/40"><td class="font-bold bg-slate-50 py-1">15</td><td>-</td><td>3</td><td>7</td><td>12</td><td>18</td><td>23</td><td>28</td><td>33</td><td>39</td><td>44</td><td>50</td><td>55</td><td>61</td><td>66</td><td>72</td><td>77</td><td class="font-bold text-indigo-700">83</td><td>88</td><td>94</td><td>100</td></tr>
+                  <tr><td class="font-bold bg-slate-50 py-1">16</td><td>-</td><td>3</td><td>8</td><td>14</td><td>19</td><td>25</td><td>30</td><td>36</td><td>42</td><td>48</td><td>54</td><td>60</td><td>65</td><td>71</td><td>77</td><td>83</td><td>89</td><td>95</td><td>101</td><td>107</td></tr>
+                  <tr class="bg-amber-50/40"><td class="font-bold bg-slate-50 py-1">17</td><td>-</td><td>3</td><td>9</td><td>15</td><td>20</td><td>26</td><td>33</td><td>39</td><td>45</td><td>51</td><td>57</td><td>64</td><td>70</td><td>77</td><td class="font-bold text-indigo-700">83</td><td>89</td><td>96</td><td>102</td><td>109</td><td>115</td></tr>
+                  <tr><td class="font-bold bg-slate-50 py-1">18</td><td>-</td><td>4</td><td>9</td><td>16</td><td>22</td><td>28</td><td>35</td><td>41</td><td>48</td><td>55</td><td>61</td><td>68</td><td>75</td><td>82</td><td>88</td><td>95</td><td>102</td><td>109</td><td>116</td><td>123</td></tr>
+                  <tr><td class="font-bold bg-slate-50 py-1">19</td><td>0</td><td>4</td><td>10</td><td>17</td><td>23</td><td>30</td><td>37</td><td>44</td><td>51</td><td>58</td><td>65</td><td>72</td><td>80</td><td>87</td><td>94</td><td>101</td><td>109</td><td>116</td><td>123</td><td>130</td></tr>
+                  <tr><td class="font-bold bg-slate-50 py-1">20</td><td>0</td><td>4</td><td>11</td><td>18</td><td>25</td><td>32</td><td>39</td><td>47</td><td>54</td><td>62</td><td>69</td><td>77</td><td>84</td><td>92</td><td>100</td><td>107</td><td>115</td><td>123</td><td>130</td><td>138</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Bilatéral Mann-Whitney -->
+          <div id="mann-table-bi-container" class="hidden space-y-1.5">
+            <div class="text-xs font-extrabold text-amber-800">▸ Table pour un test BILATÉRAL (α = .05) — Croisez n1 (colonnes) et n2 (lignes) :</div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-center text-[11px] border-collapse font-mono">
+                <thead class="bg-slate-100 text-slate-800 font-bold border-b border-slate-200">
+                  <tr>
+                    <th class="py-1.5 px-1.5 bg-amber-100 text-amber-950">n2 \ n1</th>
+                    <th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th><th>16</th><th>17</th><th>18</th><th>19</th><th>20</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr><td class="font-bold bg-slate-50 py-1">3</td><td>-</td><td>-</td><td>0</td><td>1</td><td>1</td><td>2</td><td>2</td><td>3</td><td>3</td><td>4</td><td>4</td><td>5</td><td>5</td><td>6</td><td>6</td><td>7</td><td>7</td><td>8</td></tr>
+                  <tr><td class="font-bold bg-slate-50 py-1">4</td><td>-</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>11</td><td>12</td><td>13</td><td>13</td></tr>
+                  <tr><td class="font-bold bg-slate-50 py-1">5</td><td>0</td><td>1</td><td>2</td><td>3</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>17</td><td>18</td><td>19</td><td>20</td></tr>
+                  <tr><td class="font-bold bg-slate-50 py-1">6</td><td>1</td><td>2</td><td>3</td><td>5</td><td>6</td><td>8</td><td>10</td><td>11</td><td>13</td><td>14</td><td>16</td><td>17</td><td>19</td><td>21</td><td>22</td><td>24</td><td>25</td><td>27</td></tr>
+                  <tr><td class="font-bold bg-slate-50 py-1">7</td><td>1</td><td>3</td><td>5</td><td>6</td><td>8</td><td>10</td><td>12</td><td>14</td><td>16</td><td>18</td><td>20</td><td>22</td><td>24</td><td>26</td><td>28</td><td>30</td><td>32</td><td>34</td></tr>
+                  <tr><td class="font-bold bg-slate-50 py-1">8</td><td>2</td><td>4</td><td>6</td><td>8</td><td>10</td><td>13</td><td>15</td><td>17</td><td>19</td><td>22</td><td>24</td><td>26</td><td>29</td><td>31</td><td>34</td><td>36</td><td>38</td><td>41</td></tr>
+                  <tr><td class="font-bold bg-slate-50 py-1">9</td><td>2</td><td>4</td><td>7</td><td>10</td><td>12</td><td>15</td><td>17</td><td>20</td><td>23</td><td>26</td><td>28</td><td>31</td><td>34</td><td>37</td><td>39</td><td>42</td><td>45</td><td>48</td></tr>
+                  <tr><td class="font-bold bg-slate-50 py-1">10</td><td>3</td><td>5</td><td>8</td><td>11</td><td>14</td><td>17</td><td>20</td><td>23</td><td>26</td><td>29</td><td>33</td><td>36</td><td>39</td><td>42</td><td>45</td><td>48</td><td>52</td><td>55</td></tr>
+                  <tr><td class="font-bold bg-slate-50 py-1">12</td><td>4</td><td>7</td><td>11</td><td>14</td><td>18</td><td>22</td><td>26</td><td>29</td><td>33</td><td>37</td><td>41</td><td>45</td><td>49</td><td>53</td><td>57</td><td>61</td><td>65</td><td>69</td></tr>
+                  <tr class="bg-amber-50/40"><td class="font-bold bg-slate-50 py-1">15</td><td>5</td><td>10</td><td>14</td><td>19</td><td>24</td><td>29</td><td>34</td><td>39</td><td>44</td><td>49</td><td>54</td><td>59</td><td>64</td><td>70</td><td class="font-bold text-amber-800">75</td><td>80</td><td>85</td><td>90</td></tr>
+                  <tr class="bg-amber-50/40"><td class="font-bold bg-slate-50 py-1">17</td><td>6</td><td>11</td><td>17</td><td>22</td><td>28</td><td>34</td><td>39</td><td>45</td><td>51</td><td>57</td><td>63</td><td>67</td><td class="font-bold text-amber-800">75</td><td>81</td><td>87</td><td>93</td><td>99</td><td>105</td></tr>
+                  <tr><td class="font-bold bg-slate-50 py-1">20</td><td>8</td><td>13</td><td>20</td><td>27</td><td>34</td><td>41</td><td>48</td><td>55</td><td>62</td><td>69</td><td>76</td><td>83</td><td>90</td><td>98</td><td>105</td><td>112</td><td>119</td><td>127</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: TABLE DU W DE WILCOXON              -->
+        <!-- ========================================== -->
+        <div id="annexes-panel-wilcoxon" class="hidden space-y-3">
+          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="text-indigo-950">
+              <strong>Table des valeurs critiques du <em>W</em> de Wilcoxon (α = .05)</strong> • Règle : on rejette H0 si <strong class="font-mono text-emerald-700">W calculé ≤ W table</strong>
+            </div>
+            <div class="font-mono text-[11px] font-bold text-rose-800 bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200">
+              ⚠️ N = Nombre de différences NON NULLES (d ≠ 0) !
+            </div>
+          </div>
+
+          <p class="text-slate-600 text-xs">
+            <em>Mode de lecture (diaporama de correction de S. Perrissol) :</em> Pour un effectif <strong>N</strong> donné (après retrait des ex-aequo Avant = Après), on retient la valeur critique <strong>W</strong> dont la probabilité <strong>α</strong> associée reste <strong>inférieure ou égale à .05</strong> (lignes surlignées en vert/gras ci-dessous).
+          </p>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200 max-w-3xl mx-auto">
+            <table class="w-full text-center text-xs border-collapse font-mono">
+              <thead class="bg-slate-100 text-slate-800 font-extrabold border-b border-slate-200">
+                <tr>
+                  <th rowspan="2" class="py-2 px-3 border-r border-slate-200 bg-slate-200/70">N (diff. ≠ 0)</th>
+                  <th colspan="2" class="py-1.5 px-3 bg-indigo-50 text-indigo-900 border-r border-slate-200">Test Unilatéral (.05)</th>
+                  <th colspan="2" class="py-1.5 px-3 bg-amber-50 text-amber-900">Test Bilatéral (.05)</th>
+                </tr>
+                <tr class="border-t border-slate-200 text-[11px]">
+                  <th class="py-1 px-2 bg-indigo-50/50">W critique</th>
+                  <th class="py-1 px-2 bg-indigo-50/50 border-r border-slate-200">α exact</th>
+                  <th class="py-1 px-2 bg-amber-50/50">W critique</th>
+                  <th class="py-1 px-2 bg-amber-50/50">α exact</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr><td class="py-1.5 font-bold bg-slate-50 border-r border-slate-200">5</td><td class="font-extrabold text-indigo-700 bg-emerald-50/50">0</td><td class="border-r border-slate-200">.0313 (W=1 → .0625)</td><td class="text-slate-400">—</td><td>—</td></tr>
+                <tr class="bg-amber-50/30"><td class="py-1.5 font-bold bg-slate-50 border-r border-slate-200">6</td><td class="font-extrabold text-indigo-700 bg-emerald-50/60">2</td><td class="border-r border-slate-200">.0469 (W=3 → .0781)</td><td class="font-extrabold text-amber-800 bg-emerald-50/60">0</td><td>.0312 (W=1 → .0626)</td></tr>
+                <tr><td class="py-1.5 font-bold bg-slate-50 border-r border-slate-200">7</td><td class="font-extrabold text-indigo-700 bg-emerald-50/50">3</td><td class="border-r border-slate-200">.0391 (W=4 → .0547)</td><td class="font-extrabold text-amber-800 bg-emerald-50/50">2</td><td>.0468 (W=3 → .0782)</td></tr>
+                <tr><td class="py-1.5 font-bold bg-slate-50 border-r border-slate-200">8</td><td class="font-extrabold text-indigo-700 bg-emerald-50/50">5</td><td class="border-r border-slate-200">.0391 (W=6 → .0547)</td><td class="font-extrabold text-amber-800 bg-emerald-50/50">3</td><td>.0390 (W=4 → .0546)</td></tr>
+                <tr class="bg-amber-50/30"><td class="py-1.5 font-bold bg-slate-50 border-r border-slate-200">9</td><td class="font-extrabold text-indigo-700 bg-emerald-50/60">8</td><td class="border-r border-slate-200">.0488 (W=9 → .0645)</td><td class="font-extrabold text-amber-800 bg-emerald-50/60">5</td><td>.0390 (W=6 → .0546)</td></tr>
+                <tr><td class="py-1.5 font-bold bg-slate-50 border-r border-slate-200">10</td><td class="font-extrabold text-indigo-700 bg-emerald-50/50">10</td><td class="border-r border-slate-200">.0420 (W=11 → .0527)</td><td class="font-extrabold text-amber-800 bg-emerald-50/50">8</td><td>.0488 (W=9 → .0644)</td></tr>
+                <tr><td class="py-1.5 font-bold bg-slate-50 border-r border-slate-200">11</td><td class="font-extrabold text-indigo-700 bg-emerald-50/50">13</td><td class="border-r border-slate-200">.0415 (W=14 → .0508)</td><td class="font-extrabold text-amber-800 bg-emerald-50/50">10</td><td>.0420 (W=11 → .0538)</td></tr>
+                <tr><td class="py-1.5 font-bold bg-slate-50 border-r border-slate-200">12</td><td class="font-extrabold text-indigo-700 bg-emerald-50/50">17</td><td class="border-r border-slate-200">.0461 (W=18 → .0549)</td><td class="font-extrabold text-amber-800 bg-emerald-50/50">13</td><td>.0424 (W=14 → .0522)</td></tr>
+                <tr><td class="py-1.5 font-bold bg-slate-50 border-r border-slate-200">13</td><td class="font-extrabold text-indigo-700 bg-emerald-50/50">21</td><td class="border-r border-slate-200">.0471 (W=22 → .0549)</td><td class="font-extrabold text-amber-800 bg-emerald-50/50">17</td><td>.0478 (W=18 → .0574)</td></tr>
+                <tr><td class="py-1.5 font-bold bg-slate-50 border-r border-slate-200">14</td><td class="font-extrabold text-indigo-700 bg-emerald-50/50">25</td><td class="border-r border-slate-200">.0453 (W=26 → .0520)</td><td class="font-extrabold text-amber-800 bg-emerald-50/50">21</td><td>.0494 (W=22 → .0580)</td></tr>
+                <tr><td class="py-1.5 font-bold bg-slate-50 border-r border-slate-200">15</td><td class="font-extrabold text-indigo-700 bg-emerald-50/50">30</td><td class="border-r border-slate-200">.0473 (W=31 → .0535)</td><td class="font-extrabold text-amber-800 bg-emerald-50/50">25</td><td>.0480 (W=26 → .0554)</td></tr>
+                <tr><td class="py-1.5 font-bold bg-slate-50 border-r border-slate-200">16</td><td class="font-extrabold text-indigo-700 bg-emerald-50/50">35</td><td class="border-r border-slate-200">.0467 (W=36 → .0523)</td><td class="font-extrabold text-amber-800 bg-emerald-50/50">29</td><td>.0444 (W=30 → .0506)</td></tr>
+                <tr><td class="py-1.5 font-bold bg-slate-50 border-r border-slate-200">17</td><td class="font-extrabold text-indigo-700 bg-emerald-50/50">41</td><td class="border-r border-slate-200">.0492 (W=42 → .0544)</td><td class="font-extrabold text-amber-800 bg-emerald-50/50">34</td><td>.0448 (W=35 → .0506)</td></tr>
+                <tr><td class="py-1.5 font-bold bg-slate-50 border-r border-slate-200">18</td><td class="font-extrabold text-indigo-700 bg-emerald-50/50">47</td><td class="border-r border-slate-200">.0494 (W=48 → .0542)</td><td class="font-extrabold text-amber-800 bg-emerald-50/50">40</td><td>.0482 (W=41 → .0538)</td></tr>
+                <tr><td class="py-1.5 font-bold bg-slate-50 border-r border-slate-200">19</td><td class="font-extrabold text-indigo-700 bg-emerald-50/50">53</td><td class="border-r border-slate-200">.0478 (W=54 → .0521)</td><td class="font-extrabold text-amber-800 bg-emerald-50/50">46</td><td>.0494 (W=47 → .0546)</td></tr>
+                <tr><td class="py-1.5 font-bold bg-slate-50 border-r border-slate-200">20</td><td class="font-extrabold text-indigo-700 bg-emerald-50/50">60</td><td class="border-r border-slate-200">.0487 (W=61 → .0527)</td><td class="font-extrabold text-amber-800 bg-emerald-50/50">52</td><td>.0484 (W=53 → .0532)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 5: TEST DU SIGNE & LOI NORMALE RÉDUITE -->
+        <!-- ========================================== -->
+        <div id="annexes-panel-signe" class="hidden space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2.5">
+              <div class="font-extrabold text-indigo-800 text-xs sm:text-sm">Table de la Loi Normale Réduite (Z) pour α = .05</div>
+              <p class="text-[11px] text-slate-600">Utilisée pour les grands échantillons (approximation normale du Mann-Whitney quand n2 &gt; 20 ou du test du signe quand n &gt; 25) :</p>
+              <table class="w-full text-center text-xs border-collapse font-mono border border-slate-200 rounded-lg overflow-hidden">
+                <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                  <tr><th class="py-2 px-3">Type d'hypothèse</th><th class="py-2 px-3">Valeurs critiques (α = .05)</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr><td class="py-2 font-sans font-semibold">Test unilatéral</td><td class="py-2 font-bold text-indigo-700">−1.65 ou +1.65 (1.645)</td></tr>
+                  <tr><td class="py-2 font-sans font-semibold">Test bilatéral</td><td class="py-2 font-bold text-amber-800">−1.96 ou +1.96</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2.5">
+              <div class="font-extrabold text-indigo-800 text-xs sm:text-sm">Test du Signe — Loi Binomiale (p = 1/2, α = .05)</div>
+              <p class="text-[11px] text-slate-600">Pour <strong>n</strong> différences non nulles (petits échantillons n ≤ 25), probabilités cumulées unilatérales (doubler la probabilité en bilatéral) :</p>
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-center text-[11px] border-collapse font-mono">
+                  <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                    <tr><th class="py-1 px-2">n \ d</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200">
+                    <tr><td class="font-bold bg-slate-50 py-1">5</td><td class="text-emerald-700 font-bold">.031</td><td>.188</td><td>.500</td><td>.812</td><td>.969</td><td>1.00</td></tr>
+                    <tr class="bg-amber-50/40"><td class="font-bold bg-slate-50 py-1">6</td><td class="text-emerald-700 font-bold">.016</td><td>.109</td><td>.344</td><td>.656</td><td>.891</td><td>.984</td></tr>
+                    <tr><td class="font-bold bg-slate-50 py-1">7</td><td class="text-emerald-700 font-bold">.008</td><td>.062</td><td>.227</td><td>.500</td><td>.773</td><td>.938</td></tr>
+                    <tr><td class="font-bold bg-slate-50 py-1">8</td><td class="text-emerald-700 font-bold">.004</td><td class="text-emerald-700 font-bold">.035</td><td>.145</td><td>.363</td><td>.637</td><td>.855</td></tr>
+                    <tr><td class="font-bold bg-slate-50 py-1">9</td><td class="text-emerald-700 font-bold">.002</td><td class="text-emerald-700 font-bold">.020</td><td>.090</td><td>.254</td><td>.500</td><td>.746</td></tr>
+                    <tr><td class="font-bold bg-slate-50 py-1">10</td><td class="text-emerald-700 font-bold">.001</td><td class="text-emerald-700 font-bold">.011</td><td>.055</td><td>.172</td><td>.377</td><td>.623</td></tr>
+                    <tr><td class="font-bold bg-slate-50 py-1">12</td><td>.000</td><td class="text-emerald-700 font-bold">.003</td><td class="text-emerald-700 font-bold">.019</td><td>.073</td><td>.194</td><td>.387</td></tr>
+                    <tr><td class="font-bold bg-slate-50 py-1">15</td><td>.000</td><td>.000</td><td class="text-emerald-700 font-bold">.004</td><td class="text-emerald-700 font-bold">.018</td><td>.059</td><td>.151</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="text-[11px] text-slate-500"><em>Exemple (Annale 2016-2017) :</em> Sur 16 sujets dont 10 ex-aequo, il reste n = 6 différences non nulles (1 négative et 5 positives, soit d = 1). En unilatéral p = .109 ; en bilatéral p = 2 × .109 = .218 (.219) &gt; .05 → on ne rejette pas H0.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 6: TP JAMOVI (DATASETS CSV & CORRIGÉS) -->
+        <!-- ========================================== -->
+        <div id="annexes-panel-jamovi" class="hidden space-y-4">
+          <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="font-extrabold text-xs sm:text-sm flex items-center gap-2">
+                <span>💻</span>
+                <span>7 Exercices Pratiques à réaliser sur le logiciel Jamovi (fichiers CSV prêts à ouvrir)</span>
+              </div>
+              <p class="text-[11px] text-slate-600">
+                Téléchargez chaque jeu de données <code>.csv</code>, ouvrez-le dans <strong>Jamovi</strong> (<em>Menu ☰ → Open → Browse</em>), configurez le test comme indiqué et vérifiez vos tableaux ainsi que votre phrase de conclusion aux normes APA.
+              </p>
+            </div>
+            <a href="https://www.jamovi.org/download.html" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-300 font-bold text-[11px] whitespace-nowrap transition shadow-2xs text-center">
+              ↗ Télécharger Jamovi
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <!-- TP 1: t de Student indépendant -->
+            <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2.5 flex flex-col justify-between">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-extrabold text-[11px]">TP 1 • t de Student Indépendant</span>
+                  <button type="button" onclick="downloadJamoviCsv('tp1')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] transition flex items-center gap-1 cursor-pointer shadow-2xs">
+                    <span>⬇️</span> <span>Télécharger CSV (N=29)</span>
+                  </button>
+                </div>
+                <div class="font-bold text-slate-900">Impact d'un clip vidéo sur l'appréciation musicale (Cours §5.1)</div>
+                <p class="text-[11px] text-slate-600 leading-relaxed">
+                  <strong>Énoncé :</strong> 14 hommes écoutent une chanson en <code>1 audio</code> et 15 autres hommes regardent le <code>2 clip</code>. On mesure l'<code>Appreciation</code> (échelle d'intervalles). <em>Hypothèse :</em> le clip entraîne une évaluation plus favorable que l'audio seul.
+                </p>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] space-y-1 text-slate-700">
+                  <div><strong>Manipulation Jamovi :</strong> <code>Analyses → T-Tests → Independent Samples T-Test</code></div>
+                  <div>• <em>Dependent Variables</em> : <code>Appreciation</code> | <em>Grouping Variable</em> : <code>Condition</code></div>
+                  <div>• Cocher : <code>Student's</code>, <code>Welch's</code>, <code>Effect size</code>, <code>Descriptives</code>, <code>Homogeneity test</code>, <code>Normality test</code> + Hypothèse : <code>Group 1 &lt; Group 2</code></div>
+                </div>
+              </div>
+              <details class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-[11px] text-emerald-950">
+                <summary class="font-extrabold cursor-pointer select-none">👁️ Voir les résultats Jamovi attendus &amp; corrigé APA</summary>
+                <div class="pt-2 space-y-1 text-slate-700 border-t border-emerald-200/70 mt-1.5">
+                  <div>• <strong>Assomptions :</strong> Shapiro-Wilk <em>p</em> = .594 (audio) et <em>p</em> = .621 (clip) → normalité OK. Levene <em>F</em>(1, 27) = 0.294, <em>p</em> = .592 → variances homogènes OK → <strong>t de Student</strong>.</div>
+                  <div>• <strong>Résultat :</strong> Audio (<em>M</em> = 27.8, <em>SD</em> = 13.1) vs Clip (<em>M</em> = 42.1, <em>SD</em> = 12.3).</div>
+                  <div>• <strong>Conclusion APA :</strong> Les participants apprécient davantage la chanson lorsqu'ils ont vu le clip (<em>M</em> = 42.13, <em>SD</em> = 12.28) que lorsqu'ils l'ont seulement entendue (<em>M</em> = 27.79, <em>SD</em> = 13.13), <em>t</em>(27) = −3.04, <em>p</em> = .003, <em>d</em> = 1.13.</div>
+                </div>
+              </details>
+            </div>
+
+            <!-- TP 2: t de Welch -->
+            <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2.5 flex flex-col justify-between">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 font-extrabold text-[11px]">TP 2 • t de Welch (Levene p &lt; .05)</span>
+                  <button type="button" onclick="downloadJamoviCsv('tp2')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] transition flex items-center gap-1 cursor-pointer shadow-2xs">
+                    <span>⬇️</span> <span>Télécharger CSV (N=40)</span>
+                  </button>
+                </div>
+                <div class="font-bold text-slate-900">Privation de sommeil et vigilance cognitive (Variances hétérogènes)</div>
+                <p class="text-[11px] text-slate-600 leading-relaxed">
+                  <strong>Énoncé :</strong> On compare le <code>Score_Vigilance</code> (échelle d'intervalles 0-100) entre 20 étudiants ayant dormi 8h (<code>1_Sommeil_8h</code>) et 20 étudiants privés de sommeil (<code>2_Privation_Sommeil</code>). <em>Hypothèse :</em> la privation de sommeil réduit la vigilance.
+                </p>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] space-y-1 text-slate-700">
+                  <div><strong>Manipulation Jamovi :</strong> <code>T-Tests → Independent Samples T-Test</code></div>
+                  <div>• Cocher <code>Student's</code>, <code>Welch's</code>, <code>Homogeneity test</code> (Levene), <code>Normality test</code>, <code>Effect size</code>, <code>Descriptives</code> + Hypothèse : <code>Group 1 &gt; Group 2</code></div>
+                </div>
+              </div>
+              <details class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-[11px] text-emerald-950">
+                <summary class="font-extrabold cursor-pointer select-none">👁️ Voir les résultats Jamovi attendus &amp; corrigé APA</summary>
+                <div class="pt-2 space-y-1 text-slate-700 border-t border-emerald-200/70 mt-1.5">
+                  <div>• <strong>Assomptions :</strong> Normalité vérifiée dans les 2 groupes (Shapiro-Wilk <em>p</em> &gt; .05), MAIS <strong>Levene <em>p</em> &lt; .001</strong> (variances hétérogènes : <em>SD</em> = 4.78 vs <em>SD</em> = 18.2) → on lit la 2e ligne : <strong>t de Welch</strong> !</div>
+                  <div>• <strong>Conclusion APA :</strong> Les étudiants ayant dormi 8h ont une vigilance moyenne significativement supérieure (<em>M</em> = 74.25, <em>SD</em> = 4.78) aux étudiants privés de sommeil (<em>M</em> = 61.50, <em>SD</em> = 18.21), <em>t</em>(21.6) = 3.03, <em>p</em> = .003, <em>d</em> = 0.96.</div>
+                </div>
+              </details>
+            </div>
+
+            <!-- TP 3: U de Mann-Whitney -->
+            <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2.5 flex flex-col justify-between">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-800 font-extrabold text-[11px]">TP 3 • U de Mann-Whitney (VD Ordinale)</span>
+                  <button type="button" onclick="downloadJamoviCsv('tp3')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] transition flex items-center gap-1 cursor-pointer shadow-2xs">
+                    <span>⬇️</span> <span>Télécharger CSV (N=22)</span>
+                  </button>
+                </div>
+                <div class="font-bold text-slate-900">Discours politique simple vs complexe (Cours §5.2)</div>
+                <p class="text-[11px] text-slate-600 leading-relaxed">
+                  <strong>Énoncé :</strong> 11 participants lisent un discours politique <code>1_simple</code> et 11 autres lisent un discours <code>2_complexe</code>. Ils donnent leur degré d'<code>accord</code> sur une échelle ordinale de 1 (pas du tout) à 5 (tout à fait). <em>Hypothèse :</em> le discours complexe est mieux accepté.
+                </p>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] space-y-1 text-slate-700">
+                  <div><strong>Manipulation Jamovi :</strong> <code>T-Tests → Independent Samples T-Test</code></div>
+                  <div>• Cocher <code>Mann-Whitney U</code> (décocher Student), <code>Effect size</code> (rangs bisériés), <code>Descriptives</code> + Hypothèse : <code>Group 1 &lt; Group 2</code></div>
+                </div>
+              </div>
+              <details class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-[11px] text-emerald-950">
+                <summary class="font-extrabold cursor-pointer select-none">👁️ Voir les résultats Jamovi attendus &amp; corrigé APA</summary>
+                <div class="pt-2 space-y-1 text-slate-700 border-t border-emerald-200/70 mt-1.5">
+                  <div>• <strong>Piège Jamovi :</strong> La VD étant ordinale, ne tenez pas compte de la moyenne affichée par Jamovi mais uniquement de la <strong>médiane</strong> (Simple : <em>Mdn</em> = 2.00 ; Complexe : <em>Mdn</em> = 4.00).</div>
+                  <div>• <strong>Conclusion APA :</strong> Les participants ayant lu le discours complexe sont significativement plus en accord (<em>Mdn</em> = 4.00) que ceux ayant lu le discours simple (<em>Mdn</em> = 2.00), <em>U</em> = 35.5, <em>p</em> = .049, <em>r<sub>rb</sub></em> = .41.</div>
+                </div>
+              </details>
+            </div>
+
+            <!-- TP 4: Annale 2024-2025 Madrid vs Séville -->
+            <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2.5 flex flex-col justify-between">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 font-extrabold text-[11px]">TP 4 • Annale 2024-2025 (Madrid vs Séville)</span>
+                  <button type="button" onclick="downloadJamoviCsv('tp4')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] transition flex items-center gap-1 cursor-pointer shadow-2xs">
+                    <span>⬇️</span> <span>Télécharger CSV (N=32)</span>
+                  </button>
+                </div>
+                <div class="font-bold text-slate-900">Représentation du réchauffement climatique : Madrid (n=15) vs Séville (n=17)</div>
+                <p class="text-[11px] text-slate-600 leading-relaxed">
+                  <strong>Énoncé :</strong> Jeux de données officiel de l'annale 2024-2025 Session 1 (questions 12 à 14). Comparez le score <code>Perception_rechauffement</code> selon la <code>Ville</code> avec une hypothèse bilatérale (<code>Group 1 ≠ Group 2</code>).
+                </p>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] space-y-1 text-slate-700">
+                  <div><strong>Manipulation Jamovi :</strong> <code>T-Tests → Independent Samples T-Test</code></div>
+                  <div>• Cocher à la fois <code>Student's</code> et <code>Mann-Whitney U</code> pour retrouver les deux grilles de correction de l'annale !</div>
+                </div>
+              </div>
+              <details class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-[11px] text-emerald-950">
+                <summary class="font-extrabold cursor-pointer select-none">👁️ Voir les résultats Jamovi attendus &amp; corrigé APA</summary>
+                <div class="pt-2 space-y-1 text-slate-700 border-t border-emerald-200/70 mt-1.5">
+                  <div>• <strong>Descriptives :</strong> Madrid (<em>n</em> = 15, <em>M</em> = 4.93, <em>Mdn</em> = 5.00, <em>SD</em> = 2.12) ; Séville (<em>n</em> = 17, <em>M</em> = 5.88, <em>Mdn</em> = 6.00, <em>SD</em> = 1.54).</div>
+                  <div>• <strong>Résultats des tests :</strong> <em>t</em> de Student : <em>t</em>(30) = −1.46 (valeur absolue comprise entre 1 et 2), <em>p</em> = .154, <em>d</em> = 0.52. <em>U</em> de Mann-Whitney : <em>U</em> = 90.5 (&gt; 7.01), <em>p</em> = .168. On ne rejette pas H0.</div>
+                </div>
+              </details>
+            </div>
+
+            <!-- TP 5: t de Student échantillons appariés -->
+            <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2.5 flex flex-col justify-between">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-teal-100 text-teal-800 font-extrabold text-[11px]">TP 5 • t de Student Apparié (Intra-sujets)</span>
+                  <button type="button" onclick="downloadJamoviCsv('tp5')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] transition flex items-center gap-1 cursor-pointer shadow-2xs">
+                    <span>⬇️</span> <span>Télécharger CSV (N=15)</span>
+                  </button>
+                </div>
+                <div class="font-bold text-slate-900">Apprentissage en ligne : Avant vs Après 3 mois (Cours §5.3)</div>
+                <p class="text-[11px] text-slate-600 leading-relaxed">
+                  <strong>Énoncé :</strong> 15 étudiants passent un examen <code>avant_mise_en_ligne</code> puis 3 mois <code>apres_mise_en_ligne</code> des supports de cours. <em>Hypothèse :</em> la mise en ligne améliore le score moyen.
+                </p>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] space-y-1 text-slate-700">
+                  <div><strong>Manipulation Jamovi :</strong> <code>Analyses → T-Tests → Paired Samples T-Test</code></div>
+                  <div>• Glisser <code>avant_mise_en_ligne</code> et <code>apres_mise_en_ligne</code> dans <em>Paired Variables</em></div>
+                  <div>• Cocher <code>Student's</code>, <code>Effect size</code>, <code>Descriptives</code> + Hypothèse : <code>Measure 1 &lt; Measure 2</code></div>
+                </div>
+              </div>
+              <details class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-[11px] text-emerald-950">
+                <summary class="font-extrabold cursor-pointer select-none">👁️ Voir les résultats Jamovi attendus &amp; corrigé APA</summary>
+                <div class="pt-2 space-y-1 text-slate-700 border-t border-emerald-200/70 mt-1.5">
+                  <div>• <strong>Résultats :</strong> Avant (<em>M</em> = 12.5, <em>SD</em> = 7.61) ; Après (<em>M</em> = 13.9, <em>SD</em> = 8.40). <em>t</em>(14) = −1.26, <em>p</em> = .113, <em>d</em> = −0.326 (soit 0.326 en valeur absolue).</div>
+                  <div>• <strong>Conclusion APA :</strong> Le score moyen avant la mise en ligne (<em>M</em> = 12.5, <em>SD</em> = 7.61) ne se différencie pas significativement de celui obtenu après (<em>M</em> = 13.9, <em>SD</em> = 8.40) ; la mise en ligne ne semble pas avoir amélioré la réussite, <em>t</em>(14) = −1.26, <em>p</em> = .113, <em>d</em> = 0.326.</div>
+                </div>
+              </details>
+            </div>
+
+            <!-- TP 6: W de Wilcoxon -->
+            <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2.5 flex flex-col justify-between">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-teal-100 text-teal-800 font-extrabold text-[11px]">TP 6 • W de Wilcoxon (Apparié Ordinal)</span>
+                  <button type="button" onclick="downloadJamoviCsv('tp6')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] transition flex items-center gap-1 cursor-pointer shadow-2xs">
+                    <span>⬇️</span> <span>Télécharger CSV (N=13)</span>
+                  </button>
+                </div>
+                <div class="font-bold text-slate-900">Impact de la téléréalité sur l'intelligence évaluée en 5 points (Cours §5.4)</div>
+                <p class="text-[11px] text-slate-600 leading-relaxed">
+                  <strong>Énoncé :</strong> 13 adolescents sont évalués sur une échelle ordinale (1 à 5) <code>intelligence_avant</code> puis <code>intelligence_apres</code> 4 semaines de téléréalité. <em>Hypothèse bilatérale :</em> <code>Measure 1 ≠ Measure 2</code>.
+                </p>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] space-y-1 text-slate-700">
+                  <div><strong>Manipulation Jamovi :</strong> <code>T-Tests → Paired Samples T-Test</code></div>
+                  <div>• Cocher <code>Wilcoxon rank</code> (décocher Student), <code>Effect size</code>, <code>Descriptives</code> + Hypothèse : <code>Measure 1 ≠ Measure 2</code></div>
+                </div>
+              </div>
+              <details class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-[11px] text-emerald-950">
+                <summary class="font-extrabold cursor-pointer select-none">👁️ Voir les résultats Jamovi attendus &amp; corrigé APA</summary>
+                <div class="pt-2 space-y-1 text-slate-700 border-t border-emerald-200/70 mt-1.5">
+                  <div>• <strong>Résultats :</strong> <em>W</em> de Wilcoxon = 41.0 (4 paires ex-aequo), <em>p</em> = .025, <em>r<sub>rb</sub></em> = 0.822.</div>
+                  <div>• <strong>Conclusion APA :</strong> Le niveau d'intelligence évalué diminue significativement après 4 semaines d'exposition à la téléréalité, <em>W</em> = 41, <em>p</em> = .025, <em>r<sub>rb</sub></em> = .82 (effet de grande taille).</div>
+                </div>
+              </details>
+            </div>
+
+            <!-- TP 7: t à échantillon unique -->
+            <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2.5 flex flex-col justify-between md:col-span-2">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-extrabold text-[11px]">TP 7 • Test t à Échantillon Unique (One Sample T-Test)</span>
+                  <button type="button" onclick="downloadJamoviCsv('tp7')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] transition flex items-center gap-1 cursor-pointer shadow-2xs">
+                    <span>⬇️</span> <span>Télécharger CSV (N=15)</span>
+                  </button>
+                </div>
+                <div class="font-bold text-slate-900">Comparaison du QI d'une classe de 15 élèves à la norme nationale 100 (Cours §5.5)</div>
+                <p class="text-[11px] text-slate-600 leading-relaxed">
+                  <strong>Énoncé :</strong> Un chercheur fait passer un test de <code>QI</code> à 15 élèves pour vérifier si la classe est composée d'enfants surdoués par rapport à la moyenne de référence de la population française (<code>Test value = 100</code>).
+                </p>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] space-y-1 text-slate-700">
+                  <div><strong>Manipulation Jamovi :</strong> <code>Analyses → T-Tests → One Sample T-Test</code></div>
+                  <div>• Glisser <code>QI</code> dans <em>Dependent Variables</em> | Dans <em>Hypothesis</em>, saisir <code>Test value : 100</code> et cocher <code>&gt; Test value</code></div>
+                  <div>• Cocher <code>Student's</code>, <code>Effect size</code>, <code>Descriptives</code> et <code>Normality test</code></div>
+                </div>
+              </div>
+              <details class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-[11px] text-emerald-950">
+                <summary class="font-extrabold cursor-pointer select-none">👁️ Voir les résultats Jamovi attendus &amp; corrigé APA</summary>
+                <div class="pt-2 space-y-1 text-slate-700 border-t border-emerald-200/70 mt-1.5">
+                  <div>• <strong>Assomption :</strong> Shapiro-Wilk <em>W</em> = 0.956, <em>p</em> = .626 (&gt; .05) → la distribution est normale.</div>
+                  <div>• <strong>Conclusion APA (Cours p. 44) :</strong> On peut conclure que les élèves de la classe ont un QI (<em>M</em> = 108, <em>SD</em> = 6.78) significativement supérieur à la moyenne de référence (100), <em>t</em>(14) = 4.80, <em>p</em> &lt; .001, <em>d</em> = 1.24.</div>
+                </div>
+              </details>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs text-slate-500">
+        <span>📐 Astuce : Appuyez sur <kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-300 font-mono text-[10px] font-bold text-slate-700">Échap</kbd> pour revenir immédiatement à votre question.</span>
+        <button type="button" onclick="closeAnnexesModal()" class="px-4 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-800 transition cursor-pointer">
+          Fermer les annexes
+        </button>
+      </div>
+
     </div>
   </div>
 
@@ -2970,6 +3747,8 @@
           localStorage.removeItem('ue{{UE_CODE}}_auth_pin');
           localStorage.removeItem('ue301_auth_email');
           localStorage.removeItem('ue301_auth_pin');
+          localStorage.removeItem('ue303_auth_email');
+          localStorage.removeItem('ue303_auth_pin');
           localStorage.removeItem('ue304_auth_email');
           localStorage.removeItem('ue304_auth_pin');
           localStorage.removeItem('ut2j_auth_email');
@@ -3022,17 +3801,19 @@
         return;
       }
 
-      // 4. Rediriger vers la fenêtre de connexion centrale du portail principal (../index.html)
-      try {
-        let hubUrl = '../index.html';
-        const q = new URLSearchParams();
-        q.set('next_ue', '{{UE_CODE}}');
-        if (window.__incomingLiveRoomCode) {
-          q.set('live', window.__incomingLiveRoomCode);
-        }
-        window.location.replace(hubUrl + '?' + q.toString());
-        return;
-      } catch (e) {}
+      // 4. Rediriger vers la fenêtre de connexion centrale du portail principal (../index.html) sauf en mode file:// direct
+      if (window.location.protocol !== 'file:') {
+        try {
+          let hubUrl = '../index.html';
+          const q = new URLSearchParams();
+          q.set('next_ue', '{{UE_CODE}}');
+          if (window.__incomingLiveRoomCode) {
+            q.set('live', window.__incomingLiveRoomCode);
+          }
+          window.location.replace(hubUrl + '?' + q.toString());
+          return;
+        } catch (e) {}
+      }
 
       const modal = document.getElementById('auth-gate-modal');
       const appContainer = document.getElementById('app-content-container');
@@ -3044,8 +3825,339 @@
 
     // Initialization
     window.addEventListener('DOMContentLoaded', () => {
+      initAnnexesButtons();
       checkAuthOnLoad();
     });
+
+    // ==============================================================
+    // ANNEXES & STATISTICAL TABLES (UE 303)
+    // ==============================================================
+    function initAnnexesButtons() {
+      if ('{{UE_CODE}}' !== '303') return;
+      const hBtn = document.getElementById('btn-header-annexes');
+      const qBtn = document.getElementById('btn-quiz-annexes');
+      if (hBtn) hBtn.classList.remove('hidden');
+      if (qBtn) qBtn.classList.remove('hidden');
+    }
+
+    function openAnnexesModal(defaultTab) {
+      const modal = document.getElementById('annexes-modal');
+      if (!modal) return;
+      if (defaultTab) {
+        switchAnnexesTab(defaultTab);
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeAnnexesModal() {
+      const modal = document.getElementById('annexes-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function switchAnnexesTab(tabId) {
+      const tabs = ['formules', 'student', 'mann', 'wilcoxon', 'signe', 'jamovi'];
+      tabs.forEach(t => {
+        const panel = document.getElementById('annexes-panel-' + t);
+        const btn = document.getElementById('annexes-tab-btn-' + t);
+        if (panel) {
+          if (t === tabId) panel.classList.remove('hidden');
+          else panel.classList.add('hidden');
+        }
+        if (btn) {
+          if (t === tabId) {
+            btn.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 whitespace-nowrap bg-indigo-600 text-white shadow-2xs cursor-pointer';
+          } else {
+            btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer';
+          }
+        }
+      });
+    }
+
+    function toggleMannTableSide(side) {
+      const uni = document.getElementById('mann-table-uni-container');
+      const bi = document.getElementById('mann-table-bi-container');
+      const btnUni = document.getElementById('btn-mann-uni');
+      const btnBi = document.getElementById('btn-mann-bi');
+      if (side === 'bi') {
+        if (uni) uni.classList.add('hidden');
+        if (bi) bi.classList.remove('hidden');
+        if (btnBi) btnBi.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-600 text-white cursor-pointer';
+        if (btnUni) btnUni.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 cursor-pointer';
+      } else {
+        if (uni) uni.classList.remove('hidden');
+        if (bi) bi.classList.add('hidden');
+        if (btnUni) btnUni.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white cursor-pointer';
+        if (btnBi) btnBi.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 cursor-pointer';
+      }
+    }
+
+    function detectRelevantAnnexTabForQuestion(q) {
+      if (!q || '{{UE_CODE}}' !== '303') return null;
+      const txt = ((q.question || '') + ' ' + (q.theme || '') + ' ' + (q.options || []).map(o => o.text || '').join(' ')).toLowerCase();
+      const needsTableOrFormula = /valeur de la table|table critique|table de|table du|en annexe|valeurs critiques|t calcul|u calcul|w calcul|t_table|u_table|w_table|valeur calculée du test|calculez la valeur du test|calculez la valeur du d|calculez la statistique/.test(txt);
+      if (!needsTableOrFormula) return null;
+
+      if (/wilcoxon/.test(txt) || (/chasseur|intervention télévisée|douleurs chroniques|atelier de théâtre/.test(txt) && /table/.test(txt))) {
+        return { tab: 'wilcoxon', label: 'Table des valeurs critiques du W de Wilcoxon & Formulaire' };
+      }
+      if (/mann[-\s]?whitney|sympathisant|ucalcul|u_table/.test(txt)) {
+        return { tab: 'mann', label: 'Table des valeurs critiques du U de Mann-Whitney & Formulaire' };
+      }
+      if (/test du signe|loi binomiale/.test(txt)) {
+        return { tab: 'signe', label: 'Table du Test du Signe (Loi Binomiale) & Loi Normale' };
+      }
+      if (/table/.test(txt) && (/student|ddl|tcalcul|t_table|1\.761|2\.042|1\.725|2\.101/.test(txt))) {
+        return { tab: 'student', label: 'Table des valeurs critiques du t de Student' };
+      }
+      return { tab: 'formules', label: 'Formulaire des tests statistiques & Tables critiques' };
+    }
+
+    function openAnnexesModalForCurrentQuestion() {
+      let targetTab = 'formules';
+      if (typeof activeQuiz !== 'undefined' && activeQuiz && activeQuiz.questions) {
+        const q = activeQuiz.questions[activeQuiz.currentIndex];
+        const detected = detectRelevantAnnexTabForQuestion(q);
+        if (detected && detected.tab) targetTab = detected.tab;
+      }
+      openAnnexesModal(targetTab);
+    }
+
+    // ==============================================================
+    // FULL ANNALE / EXAM CONTEXT VIEWER
+    // ==============================================================
+    let currentAnnaleViewerState = {
+      docName: '',
+      highlightQId: null,
+      highlightQNum: null,
+      highlightNormText: '',
+      allDocs: []
+    };
+
+    function parseQuestionNumberForSort(qNum) {
+      const m = String(qNum || '').match(/(\d+)/);
+      return m ? parseInt(m[1], 10) : 9999;
+    }
+
+    function openAnnaleForCurrentQuizQuestion() {
+      if (typeof activeQuiz === 'undefined' || !activeQuiz || !activeQuiz.questions) return;
+      const q = activeQuiz.questions[activeQuiz.currentIndex];
+      if (!q || !q.document || q.isAiGenerated || q.document === 'Questions Générées par IA') return;
+      const allDocs = (Array.isArray(q.allDocuments) && q.allDocuments.length > 0) ? q.allDocuments : [q.document];
+      openAnnaleViewerModal(q.document, q.id, q.q_num, allDocs, q.question);
+    }
+
+    function openAnnaleViewerModal(docName, highlightQId = null, highlightQNum = null, allDocs = null, questionText = '') {
+      if (!docName) return;
+      const docsList = (Array.isArray(allDocs) && allDocs.length > 0) ? allDocs : [docName];
+      currentAnnaleViewerState = {
+        docName: docName,
+        highlightQId: highlightQId,
+        highlightQNum: highlightQNum,
+        highlightNormText: questionText ? normalizeQuestionText(questionText) : '',
+        allDocs: docsList
+      };
+      const modal = document.getElementById('annale-viewer-modal');
+      if (!modal) return;
+      renderAnnaleViewerContent();
+      modal.classList.remove('hidden');
+
+      setTimeout(() => {
+        const activeCard = document.getElementById('annale-viewer-active-question-card');
+        if (activeCard) {
+          activeCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          const listEl = document.getElementById('annale-viewer-list');
+          if (listEl) listEl.scrollTop = 0;
+        }
+      }, 80);
+    }
+
+    function rerenderCurrentAnnaleViewer() {
+      renderAnnaleViewerContent();
+    }
+
+    function switchAnnaleViewerDoc(newDocName) {
+      currentAnnaleViewerState.docName = newDocName;
+      renderAnnaleViewerContent();
+      setTimeout(() => {
+        const activeCard = document.getElementById('annale-viewer-active-question-card');
+        if (activeCard) {
+          activeCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 60);
+    }
+
+    function closeAnnaleViewerModal() {
+      const modal = document.getElementById('annale-viewer-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function renderAnnaleViewerContent() {
+      const { docName, highlightQId, highlightQNum, highlightNormText, allDocs } = currentAnnaleViewerState;
+      const titleEl = document.getElementById('annale-viewer-title');
+      const countBadgeEl = document.getElementById('annale-viewer-count-badge');
+      const tabsEl = document.getElementById('annale-viewer-doc-tabs');
+      const listEl = document.getElementById('annale-viewer-list');
+      const showChoicesCb = document.getElementById('annale-viewer-show-choices');
+      const showChoices = showChoicesCb ? showChoicesCb.checked : true;
+
+      if (!listEl) return;
+
+      const allPool = [
+        ...QCM_DATASET.filter(q => q.document === docName),
+        ...OPEN_DATASET.filter(q => q.document === docName)
+      ].sort((a, b) => {
+        const na = parseQuestionNumberForSort(a.q_num);
+        const nb = parseQuestionNumberForSort(b.q_num);
+        if (na !== nb) return na - nb;
+        return (a.id || 0) - (b.id || 0);
+      });
+
+      if (titleEl) titleEl.textContent = `Annale complète : ${docName}`;
+      if (countBadgeEl) countBadgeEl.textContent = `${allPool.length} question${allPool.length > 1 ? 's' : ''}`;
+
+      // Render document tabs if the question appeared in several annales
+      if (tabsEl) {
+        if (allDocs && allDocs.length > 1) {
+          tabsEl.innerHTML = `<span class="text-slate-500 font-semibold mr-1">🔁 Sessions où apparaît cette question :</span>` +
+            allDocs.map(d => {
+              const isCur = d === docName;
+              const cls = isCur
+                ? 'px-2.5 py-1 rounded-lg font-extrabold bg-indigo-600 text-white shadow-2xs cursor-pointer'
+                : 'px-2.5 py-1 rounded-lg font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 cursor-pointer';
+              return `<button type="button" data-annale-doc="${escapeHtml(d)}" class="btn-switch-annale-doc ${cls}">${escapeHtml(d)}</button>`;
+            }).join('');
+          tabsEl.querySelectorAll('.btn-switch-annale-doc').forEach(btn => {
+            btn.addEventListener('click', () => switchAnnaleViewerDoc(btn.getAttribute('data-annale-doc')));
+          });
+        } else {
+          const docMeta = (OFFICIAL_DOCUMENTS || []).find(d => d.name === docName);
+          tabsEl.innerHTML = docMeta
+            ? `<span class="text-slate-600 font-medium">📄 Fichier source : <strong class="font-mono text-slate-800">${escapeHtml(docMeta.filename)}</strong></span>`
+            : `<span class="text-slate-600 font-medium">📄 Toutes les questions dans l'ordre original de l'épreuve</span>`;
+        }
+      }
+
+      if (allPool.length === 0) {
+        listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">Aucune question trouvée pour cette annale.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = '';
+      allPool.forEach((item, idx) => {
+        const isTarget =
+          (highlightQId !== null && item.id === highlightQId) ||
+          (highlightQNum !== null && String(item.q_num) === String(highlightQNum) && item.document === docName) ||
+          (highlightNormText && normalizeQuestionText(item.question) === highlightNormText);
+
+        const card = document.createElement('div');
+        if (isTarget) {
+          card.id = 'annale-viewer-active-question-card';
+        }
+        card.className = isTarget
+          ? 'p-4 sm:p-5 rounded-2xl border-2 border-indigo-600 bg-indigo-50/50 ring-4 ring-indigo-500/15 shadow-sm space-y-2.5 transition'
+          : 'p-4 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 shadow-2xs space-y-2 transition';
+
+        let optionsHtml = '';
+        if (showChoices && isQcm(item) && Array.isArray(item.options) && item.options.length > 0) {
+          optionsHtml = `
+            <div class="pt-1.5 space-y-1 pl-1">
+              ${item.options.map(opt => `
+                <div class="flex items-start gap-2 text-xs text-slate-700 leading-snug">
+                  <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-slate-100 border border-slate-200 font-bold text-[11px] text-slate-700 shrink-0">${escapeHtml(opt.letter)}</span>
+                  <span class="pt-0.5">${escapeHtml(opt.text)}</span>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${isTarget ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-white'}">
+                Question ${escapeHtml(String(item.q_num || (idx + 1)))}
+              </span>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                ${escapeHtml(item.theme || '')}
+              </span>
+              ${!isQcm(item) ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">✍️ Question ouverte</span>` : ''}
+            </div>
+            ${isTarget ? `
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-indigo-600 text-white shadow-2xs flex items-center gap-1">
+                <span>👉</span> <span>Question en cours</span>
+              </span>
+            ` : ''}
+          </div>
+
+          ${item.context ? `
+            <div class="p-2.5 rounded-xl bg-white/90 border border-slate-200 border-l-4 border-l-indigo-500 text-xs text-slate-700 leading-relaxed space-y-0.5">
+              <div class="font-extrabold text-indigo-900 uppercase tracking-wide text-[11px]">📋 ${escapeHtml(item.context_title || "Contexte de l'exercice")}</div>
+              <div class="whitespace-pre-line text-slate-800">${escapeHtml(item.context)}</div>
+            </div>
+          ` : ''}
+
+          ${item.tables_html ? `
+            <div class="p-2.5 rounded-xl bg-white border border-slate-300 overflow-x-auto space-y-2 text-slate-900 text-xs">
+              ${item.tables_html}
+            </div>
+          ` : ''}
+
+          <div class="text-xs sm:text-sm font-bold text-slate-900 leading-relaxed whitespace-pre-line">
+            ${escapeHtml(item.question)}
+          </div>
+
+          ${optionsHtml}
+        `;
+
+        listEl.appendChild(card);
+      });
+    }
+
+    const JAMOVI_DATASETS_CSV = {
+      tp1: {
+        filename: 'TP1_Student_Independant_Clip_Musique.csv',
+        csv: 'Numero_participant,Condition,Appreciation\n1,1 audio,17\n2,1 audio,18\n3,1 audio,15\n4,1 audio,8\n5,1 audio,27\n6,1 audio,15\n7,1 audio,42\n8,1 audio,31\n9,1 audio,33\n10,1 audio,24\n11,1 audio,49\n12,1 audio,51\n13,1 audio,35\n14,1 audio,24\n15,2 clip,18\n16,2 clip,51\n17,2 clip,45\n18,2 clip,39\n19,2 clip,43\n20,2 clip,57\n21,2 clip,32\n22,2 clip,35\n23,2 clip,63\n24,2 clip,40\n25,2 clip,39\n26,2 clip,28\n27,2 clip,62\n28,2 clip,39\n29,2 clip,41\n'
+      },
+      tp2: {
+        filename: 'TP2_Welch_Sommeil_Vigilance.csv',
+        csv: 'Participant,Groupe_Sommeil,Score_Vigilance\n1,1_Sommeil_8h,72\n2,1_Sommeil_8h,75\n3,1_Sommeil_8h,68\n4,1_Sommeil_8h,79\n5,1_Sommeil_8h,74\n6,1_Sommeil_8h,71\n7,1_Sommeil_8h,77\n8,1_Sommeil_8h,82\n9,1_Sommeil_8h,65\n10,1_Sommeil_8h,73\n11,1_Sommeil_8h,76\n12,1_Sommeil_8h,70\n13,1_Sommeil_8h,80\n14,1_Sommeil_8h,69\n15,1_Sommeil_8h,75\n16,1_Sommeil_8h,78\n17,1_Sommeil_8h,67\n18,1_Sommeil_8h,74\n19,1_Sommeil_8h,81\n20,1_Sommeil_8h,79\n21,2_Privation_Sommeil,42\n22,2_Privation_Sommeil,85\n23,2_Privation_Sommeil,55\n24,2_Privation_Sommeil,38\n25,2_Privation_Sommeil,76\n26,2_Privation_Sommeil,61\n27,2_Privation_Sommeil,48\n28,2_Privation_Sommeil,82\n29,2_Privation_Sommeil,35\n30,2_Privation_Sommeil,69\n31,2_Privation_Sommeil,52\n32,2_Privation_Sommeil,79\n33,2_Privation_Sommeil,44\n34,2_Privation_Sommeil,67\n35,2_Privation_Sommeil,88\n36,2_Privation_Sommeil,40\n37,2_Privation_Sommeil,58\n38,2_Privation_Sommeil,73\n39,2_Privation_Sommeil,46\n40,2_Privation_Sommeil,92\n'
+      },
+      tp3: {
+        filename: 'TP3_MannWhitney_Discours_Politique.csv',
+        csv: 'numero_participant,Type_discours,accord\n1,1_simple,1\n2,1_simple,2\n3,1_simple,1\n4,1_simple,2\n5,1_simple,1\n6,1_simple,1\n7,1_simple,2\n8,1_simple,3\n9,1_simple,5\n10,1_simple,4\n11,1_simple,1\n12,2_complexe,1\n13,2_complexe,2\n14,2_complexe,4\n15,2_complexe,4\n16,2_complexe,5\n17,2_complexe,3\n18,2_complexe,4\n19,2_complexe,2\n20,2_complexe,1\n21,2_complexe,5\n22,2_complexe,4\n'
+      },
+      tp4: {
+        filename: 'TP4_Annale_2024_2025_Madrid_Seville.csv',
+        csv: 'Participant,Ville,Perception_rechauffement\n1,Madrid,2\n2,Madrid,3\n3,Madrid,4\n4,Madrid,5\n5,Madrid,5\n6,Madrid,5\n7,Madrid,4\n8,Madrid,8\n9,Madrid,9\n10,Madrid,5\n11,Madrid,6\n12,Madrid,5\n13,Madrid,8\n14,Madrid,3\n15,Madrid,2\n16,Seville,5\n17,Seville,4\n18,Seville,8\n19,Seville,9\n20,Seville,7\n21,Seville,6\n22,Seville,4\n23,Seville,8\n24,Seville,7\n25,Seville,5\n26,Seville,6\n27,Seville,5\n28,Seville,4\n29,Seville,6\n30,Seville,4\n31,Seville,5\n32,Seville,7\n'
+      },
+      tp5: {
+        filename: 'TP5_Student_Apparie_Apprentissage_Ligne.csv',
+        csv: 'Participant,avant_mise_en_ligne,apres_mise_en_ligne\n1,1,2\n2,2,1\n3,15,15\n4,14,14\n5,13,28\n6,12,16\n7,17,16\n8,25,22\n9,29,28\n10,14,18\n11,7,9\n12,5,4\n13,8,6\n14,14,16\n15,12,14\n'
+      },
+      tp6: {
+        filename: 'TP6_Wilcoxon_Telerealite_Intelligence.csv',
+        csv: 'Participant,intelligence_avant,intelligence_apres\n1,4,3\n2,2,2\n3,3,4\n4,2,1\n5,5,2\n6,3,3\n7,2,1\n8,5,3\n9,4,4\n10,2,1\n11,5,5\n12,4,3\n13,3,2\n'
+      },
+      tp7: {
+        filename: 'TP7_Echantillon_Unique_QI.csv',
+        csv: 'Participant,QI\n1,117\n2,112\n3,100\n4,101\n5,122\n6,118\n7,108\n8,109\n9,104\n10,110\n11,111\n12,104\n13,105\n14,106\n15,99\n'
+      }
+    };
+
+    function downloadJamoviCsv(key) {
+      const item = JAMOVI_DATASETS_CSV[key];
+      if (!item) return;
+      const blob = new Blob([item.csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = item.filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
 
     function initAiThemeSelect() {
       const sel = document.getElementById('ai-form-theme');
@@ -3506,18 +4618,20 @@
 
         partBlock.innerHTML = `
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-purple-200/60">
-            <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+            <label class="flex items-start sm:items-center gap-2.5 cursor-pointer flex-1 min-w-0">
               <input type="checkbox" id="ai-part-cb-${pCfg.partNum}" ${partTotal === 0 ? 'disabled' : ''}
                 onchange="toggleAiPart(${pCfg.partNum}, this.checked)"
-                class="h-4 w-4 rounded border-slate-300 text-purple-600 focus:ring-purple-500 cursor-pointer disabled:opacity-40">
-              <span class="text-sm shrink-0">${pCfg.icon}</span>
-              <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-purple-900 truncate">${escapeHtml(pCfg.title)}</span>
-              <span class="px-2 py-0.5 rounded-full text-xs font-bold ${partTotal > 0 ? 'bg-purple-100 text-purple-800 border border-purple-300' : 'bg-slate-100 text-slate-500 border border-slate-200'} whitespace-nowrap">
-                ${partTotal} question${partTotal > 1 ? 's' : ''} IA
-              </span>
-              <div class="flex items-center gap-1 hidden sm:flex">${partBadges}</div>
+                class="mt-0.5 sm:mt-0 h-4 w-4 rounded border-slate-300 text-purple-600 focus:ring-purple-500 cursor-pointer disabled:opacity-40 shrink-0">
+              <div class="flex items-center gap-2 flex-wrap min-w-0 flex-1">
+                <span class="text-sm shrink-0">${pCfg.icon}</span>
+                <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-purple-900">${escapeHtml(pCfg.title)}</span>
+                <span class="px-2 py-0.5 rounded-full text-xs font-bold ${partTotal > 0 ? 'bg-purple-100 text-purple-800 border border-purple-300' : 'bg-slate-100 text-slate-500 border border-slate-200'} whitespace-nowrap">
+                  ${partTotal} question${partTotal > 1 ? 's' : ''} IA
+                </span>
+                <div class="hidden sm:flex items-center gap-1">${partBadges}</div>
+              </div>
             </label>
-            <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+            <div class="flex items-center gap-1.5 self-start sm:self-center shrink-0 flex-wrap">
               ${partTotal > 0 ? `
                 <button type="button" onclick="toggleAiPart(${pCfg.partNum}, true)" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-white hover:bg-purple-50 text-purple-700 border border-purple-200 transition">
                   Tout cocher P${pCfg.partNum}
@@ -3614,11 +4728,11 @@
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
                   ${catNum ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-purple-600 text-white whitespace-nowrap shadow-2xs">Ch.${catNum}</span>` : ''}
-                  <span class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(cat.title.replace(/^Chapitre\s*[0-9]+\s*[•-]\s*/i, ''))}</span>
+                  <span class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(cat.title.replace(/^Chapitre\s*[0-9]+\s*[•-]\s*/i, ''))}</span>
                   <div class="flex items-center gap-1.5">${catBadges}</div>
                   ${catThemes.length > 0 ? `<span id="ai-cat-badge-sel-${cat.id}" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-200 whitespace-nowrap">${catThemes.length} / ${catThemes.length} thèmes</span>` : ''}
                 </div>
-                <p class="text-[11px] text-slate-500 mt-0.5 leading-snug truncate">${escapeHtml(cat.description)}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">${escapeHtml(cat.description)}</p>
               </div>
             </div>
             <div class="flex items-center gap-2 self-end sm:self-center shrink-0" onclick="event.stopPropagation()">
@@ -4470,12 +5584,16 @@
     function filterThemes() {
       const input = document.getElementById('theme-search-input');
       const clearBtn = document.getElementById('theme-search-clear');
+      const shortcutHint = document.getElementById('theme-search-shortcut-hint');
       const feedback = document.getElementById('theme-search-feedback');
       const feedbackText = document.getElementById('theme-search-feedback-text');
       const query = (input?.value || '').toLowerCase().trim();
 
       if (clearBtn) {
         clearBtn.classList.toggle('hidden', query.length === 0);
+      }
+      if (shortcutHint) {
+        shortcutHint.classList.toggle('hidden', query.length > 0);
       }
 
       let totalMatches = 0;
@@ -4538,6 +5656,28 @@
         input.focus();
       }
       filterThemes();
+    }
+
+    const EXAM_PERIMETER_EXCLUDE = {{EXAM_PERIMETER_EXCLUDE_JS}};
+
+    function selectExamPerimeter() {
+      const excludeList = Array.isArray(EXAM_PERIMETER_EXCLUDE) ? EXAM_PERIMETER_EXCLUDE.map(s => String(s).toLowerCase()) : [];
+      const allPool = [...QCM_DATASET, ...OPEN_DATASET, ...(typeof getAiQuestions === 'function' ? getAiQuestions() : [])];
+      const allThemeNames = Array.from(new Set(allPool.map(q => q.theme).filter(Boolean)));
+      const included = allThemeNames.filter(t => {
+        const tl = t.toLowerCase();
+        return !excludeList.some(ex => tl.includes(ex));
+      });
+      if (typeof setSelectionMode === 'function') setSelectionMode('theme');
+      selectedThemes = new Set(included);
+      renderThemesLists();
+      updateSelectedSummary();
+      const lbl = document.getElementById('btn-select-exam-perimeter-label');
+      if (lbl) {
+        const orig = lbl.textContent;
+        lbl.textContent = `✓ Périmètre appliqué (${included.length} thèmes)`;
+        setTimeout(() => { lbl.textContent = orig; }, 2500);
+      }
     }
 
     function filterCategoryPill(catId) {
@@ -4690,6 +5830,9 @@
             <div class="flex items-center gap-2 self-start sm:self-center pl-7 sm:pl-0 flex-wrap">
               <div class="flex items-center gap-1.5">${badges}</div>
               ${c.total > 0 ? `
+                <button type="button" class="btn-preview-source px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition whitespace-nowrap shadow-2xs cursor-pointer" title="Consulter toutes les questions et textes de cette annale dans l'ordre original">
+                  👁️ Voir le sujet
+                </button>
                 <button type="button" class="btn-launch-source px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold transition whitespace-nowrap shadow-xs cursor-pointer">
                   🎯 Passer cette annale (${c.total})
                 </button>
@@ -4704,6 +5847,13 @@
         `;
 
         if (c.total > 0) {
+          const prevBtn = card.querySelector('.btn-preview-source');
+          if (prevBtn) {
+            prevBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openAnnaleViewerModal(doc.name, null, null, [doc.name]);
+            });
+          }
           const btn = card.querySelector('.btn-launch-source');
           if (btn) {
             btn.addEventListener('click', (e) => {
@@ -5339,16 +6489,27 @@
 
       document.getElementById('quiz-current-idx').textContent = idx + 1;
       document.getElementById('quiz-total-count').textContent = total;
-      // Source badge with recurrence info
+      // Source badge with recurrence info & full annale viewer button
       const sourceBadge = document.getElementById('quiz-source-badge');
+      const btnViewAnnale = document.getElementById('btn-quiz-view-annale');
+      const hasOfficialAnnale = Boolean(q.document && !q.isAiGenerated && q.document !== 'Questions Générées par IA');
       if (q.recurrenceCount && q.recurrenceCount > 1) {
-        sourceBadge.textContent = `${q.document || 'Annale'} • 🔁 Récurrente (${q.recurrenceCount} sessions)`;
-        sourceBadge.title = `Question récurrente aux examens : ${(q.allDocuments || []).join(', ')}`;
-        sourceBadge.className = 'text-xs text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200 font-semibold';
+        sourceBadge.textContent = `📄 ${q.document || 'Annale'} (Q${q.q_num || '?'}) • 🔁 Récurrente (${q.recurrenceCount} sessions)`;
+        sourceBadge.title = `Cliquez pour voir toute l'annale • Présente dans : ${(q.allDocuments || []).join(', ')}`;
+        sourceBadge.className = 'text-xs text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-0.5 rounded-md border border-indigo-200 font-semibold transition cursor-pointer';
       } else {
-        sourceBadge.textContent = q.document ? `${q.document} (${q.q_num || 'Q'})` : 'UE {{UE_CODE}}';
-        sourceBadge.title = '';
-        sourceBadge.className = 'text-xs text-slate-500 font-medium';
+        sourceBadge.textContent = q.document ? `📄 ${q.document} (Q${q.q_num || '?'})` : 'UE {{UE_CODE}}';
+        sourceBadge.title = hasOfficialAnnale ? "Cliquez pour voir toutes les questions et textes de cette annale dans l'ordre" : '';
+        sourceBadge.className = hasOfficialAnnale
+          ? 'text-xs text-slate-700 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 px-2.5 py-0.5 rounded-md border border-slate-200 font-semibold transition cursor-pointer'
+          : 'text-xs text-slate-500 font-medium';
+      }
+      if (btnViewAnnale) {
+        if (hasOfficialAnnale) {
+          btnViewAnnale.classList.remove('hidden');
+        } else {
+          btnViewAnnale.classList.add('hidden');
+        }
       }
 
       // Badges
@@ -5420,6 +6581,49 @@
 
       document.getElementById('quiz-q-label').textContent = `Épreuve n°${idx + 1} (${isQcmType ? 'QCM' : 'Question ouverte'})`;
       document.getElementById('quiz-question-text').textContent = q.question;
+
+      // Render Exercise Context Box & Statistical / Jamovi Tables if present
+      const ctxBox = document.getElementById('quiz-context-box');
+      const ctxTitle = document.getElementById('quiz-context-title');
+      const ctxText = document.getElementById('quiz-context-text');
+      if (ctxBox && ctxText) {
+        if (q.context) {
+          if (ctxTitle) {
+            ctxTitle.innerHTML = `<span>📋</span> <span>${escapeHtml(q.context_title || "Contexte de l'exercice")}</span>`;
+          }
+          ctxText.textContent = q.context;
+          ctxBox.classList.remove('hidden');
+        } else {
+          ctxBox.classList.add('hidden');
+          ctxText.textContent = '';
+        }
+      }
+
+      const tblBox = document.getElementById('quiz-tables-box');
+      if (tblBox) {
+        if (q.tables_html) {
+          tblBox.innerHTML = q.tables_html;
+          tblBox.classList.remove('hidden');
+        } else {
+          tblBox.classList.add('hidden');
+          tblBox.innerHTML = '';
+        }
+      }
+
+      // Contextual Annexes Banner (UE 303)
+      const annexBanner = document.getElementById('quiz-annexes-context-banner');
+      const annexBannerText = document.getElementById('quiz-annexes-context-text');
+      if (annexBanner) {
+        const detectedAnnex = detectRelevantAnnexTabForQuestion(q);
+        if (detectedAnnex) {
+          if (annexBannerText) {
+            annexBannerText.innerHTML = `Besoin d'une formule ou valeur critique ? Consultez : <strong>${escapeHtml(detectedAnnex.label)}</strong>`;
+          }
+          annexBanner.classList.remove('hidden');
+        } else {
+          annexBanner.classList.add('hidden');
+        }
+      }
 
       // Progress bar
       const pct = Math.round(((idx + 1) / total) * 100);
@@ -5494,13 +6698,24 @@
     }
 
     function getOptionExplanationText(q, opt, isCorrect) {
-      if (opt && opt.explanation && String(opt.explanation).trim()) {
-        return String(opt.explanation).trim();
+      let raw = (opt && opt.explanation) ? String(opt.explanation).trim() : '';
+      if (!raw) {
+        return isCorrect
+          ? "Proposition exacte validée par le cours et le corrigé de référence."
+          : "Proposition inexacte au regard des repères théoriques et cliniques du cours.";
       }
-      if (isCorrect) {
-        return "Proposition exacte validée par le cours et le corrigé de référence.";
+
+      // Strip redundant leading prefixes like "Exact :", "Faux :", "C'est exact :", "Vrai :", etc.
+      // to avoid repeating "exacte : Exact :" or "fausse : Faux :" in the UI
+      let cleaned = raw.replace(/^(?:(?:c['’]est\s+)?(?:exact(?:ement)?|vrai|correct(?:ement)?|faux|inexact|incorrect)|justification|explication(?:\s+de\s+l'erreur)?)\s*(?:\([^)]*\))?\s*[:.,-]?\s*/i, '').trim();
+
+      if (!cleaned) {
+        return isCorrect
+          ? "Proposition exacte validée par le cours et le corrigé de référence."
+          : "Proposition inexacte au regard des repères théoriques et cliniques du cours.";
       }
-      return "Proposition inexacte au regard des repères théoriques et cliniques du cours.";
+
+      return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
     }
 
     function renderQcmOptions(q, idx) {
@@ -6190,7 +7405,18 @@
               </span>
             </div>
 
-            <p class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">${escapeHtml(q.question)}</p>
+            ${q.context ? `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 border-l-4 border-l-indigo-500 text-xs text-slate-700 leading-relaxed space-y-1">
+                <div class="font-extrabold text-indigo-900 uppercase tracking-wide">📋 ${escapeHtml(q.context_title || "Contexte de l'exercice")}</div>
+                <div class="whitespace-pre-line text-slate-800">${escapeHtml(q.context)}</div>
+              </div>
+            ` : ''}
+            ${q.tables_html ? `
+              <div class="p-3 rounded-xl bg-white border border-slate-300 shadow-2xs overflow-x-auto space-y-2.5 text-slate-900">
+                ${q.tables_html}
+              </div>
+            ` : ''}
+            <p class="text-xs sm:text-sm font-bold text-slate-900 leading-snug whitespace-pre-line">${escapeHtml(q.question)}</p>
 
             ${optionsHtml}
 
@@ -6278,7 +7504,18 @@
                 ${ptsEarned} / ${maxPts} pts
               </span>
             </div>
-            <p class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">${escapeHtml(q.question)}</p>
+            ${q.context ? `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 border-l-4 border-l-indigo-500 text-xs text-slate-700 leading-relaxed space-y-1">
+                <div class="font-extrabold text-indigo-900 uppercase tracking-wide">📋 ${escapeHtml(q.context_title || "Contexte de l'exercice")}</div>
+                <div class="whitespace-pre-line text-slate-800">${escapeHtml(q.context)}</div>
+              </div>
+            ` : ''}
+            ${q.tables_html ? `
+              <div class="p-3 rounded-xl bg-white border border-slate-300 shadow-2xs overflow-x-auto space-y-2.5 text-slate-900">
+                ${q.tables_html}
+              </div>
+            ` : ''}
+            <p class="text-xs sm:text-sm font-bold text-slate-900 leading-snug whitespace-pre-line">${escapeHtml(q.question)}</p>
             
             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
               <span class="font-bold text-slate-700 uppercase tracking-wider text-[10px] flex items-center gap-1.5">
@@ -6338,6 +7575,16 @@
     let currentProfileSubtab = 'errors';
     let currentProfileErrorFilter = 'all';
 
+    const PROFILE_EMAIL_ALIASES = {
+      'edantes610@protonmail.com': 'k.burdillat@tbs-education.org',
+      'k.burdillat@tbs-education.org': 'k.burdillat@tbs-education.org'
+    };
+
+    function getCanonicalProfileEmail(email) {
+      const norm = normalizeAuthEmail(email) || 'invite.local';
+      return PROFILE_EMAIL_ALIASES[norm] || norm;
+    }
+
     function getActiveMemberEmail() {
       const raw = currentUserEmail ||
         localStorage.getItem('ue{{UE_CODE}}_auth_email') ||
@@ -6348,15 +7595,17 @@
 
     function getMemberProfileStorageKey(emailOverride) {
       const email = emailOverride ? normalizeAuthEmail(emailOverride) : getActiveMemberEmail();
-      return `ut2j_profile_v1_{{UE_CODE}}_${email || 'invite.local'}`;
+      const canonical = getCanonicalProfileEmail(email);
+      return `ut2j_profile_v1_{{UE_CODE}}_${canonical}`;
     }
 
     function createEmptyMemberProfile(email) {
+      const canonical = getCanonicalProfileEmail(email || getActiveMemberEmail());
       return {
         version: 1,
         ueCode: '{{UE_CODE}}',
         ueTitle: '{{UE_TITLE}}',
-        email: email || getActiveMemberEmail(),
+        email: canonical,
         createdAt: Date.now(),
         updatedAt: Date.now(),
         sessions: [],
@@ -6364,22 +7613,79 @@
       };
     }
 
+    function mergeMemberProfiles(target, source) {
+      if (!source || typeof source !== 'object') return target;
+      const seenIds = new Set((target.sessions || []).map(s => s && s.id).filter(Boolean));
+      if (Array.isArray(source.sessions)) {
+        source.sessions.forEach(s => {
+          if (s && (!s.id || !seenIds.has(s.id))) {
+            target.sessions.push(s);
+            if (s.id) seenIds.add(s.id);
+          }
+        });
+        target.sessions.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      }
+      if (source.questionStats && typeof source.questionStats === 'object') {
+        Object.keys(source.questionStats).forEach(qKey => {
+          const s = source.questionStats[qKey];
+          if (!s) return;
+          const existing = target.questionStats[qKey];
+          if (!existing) {
+            target.questionStats[qKey] = s;
+          } else {
+            const takeSource = (s.lastAttemptAt || 0) > (existing.lastAttemptAt || 0);
+            target.questionStats[qKey] = {
+              ...(takeSource ? s : existing),
+              attempts: (existing.attempts || 0) + (s.attempts || 0),
+              correctCount: (existing.correctCount || 0) + (s.correctCount || 0),
+              missedCount: (existing.missedCount || 0) + (s.missedCount || 0),
+              activeError: takeSource ? s.activeError : existing.activeError
+            };
+          }
+        });
+      }
+      return target;
+    }
+
     function loadMemberProfile() {
-      const email = getActiveMemberEmail();
-      const key = getMemberProfileStorageKey(email);
+      const activeEmail = getActiveMemberEmail();
+      const canonical = getCanonicalProfileEmail(activeEmail);
+      const key = getMemberProfileStorageKey(canonical);
+      let profile = null;
       try {
         const raw = localStorage.getItem(key);
-        if (!raw) return createEmptyMemberProfile(email);
-        const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== 'object') return createEmptyMemberProfile(email);
-        parsed.sessions = Array.isArray(parsed.sessions) ? parsed.sessions : [];
-        parsed.questionStats = (parsed.questionStats && typeof parsed.questionStats === 'object') ? parsed.questionStats : {};
-        parsed.email = email;
-        parsed.ueCode = '{{UE_CODE}}';
-        return parsed;
-      } catch (e) {
-        return createEmptyMemberProfile(email);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            parsed.sessions = Array.isArray(parsed.sessions) ? parsed.sessions : [];
+            parsed.questionStats = (parsed.questionStats && typeof parsed.questionStats === 'object') ? parsed.questionStats : {};
+            profile = parsed;
+          }
+        }
+      } catch (e) {}
+
+      if (!profile) {
+        profile = createEmptyMemberProfile(canonical);
       }
+      profile.email = canonical;
+      profile.ueCode = '{{UE_CODE}}';
+
+      // Migrate & merge legacy separate alias profiles into the unified profile
+      if (canonical === 'k.burdillat@tbs-education.org') {
+        const legacyKey = 'ut2j_profile_v1_{{UE_CODE}}_edantes610@protonmail.com';
+        try {
+          const legacyRaw = localStorage.getItem(legacyKey);
+          if (legacyRaw) {
+            const legacyParsed = JSON.parse(legacyRaw);
+            mergeMemberProfiles(profile, legacyParsed);
+            profile.updatedAt = Date.now();
+            localStorage.setItem(key, JSON.stringify(profile));
+            localStorage.removeItem(legacyKey);
+          }
+        } catch (e) {}
+      }
+
+      return profile;
     }
 
     function saveMemberProfile(profile) {
@@ -7272,9 +8578,10 @@
         } else {
           answerSummary = (q.guidelines || []).join(' • ') || q.model_answer || '';
         }
+        const frontText = q.context ? `${q.context_title || 'Contexte'} : ${q.context}\n\n${q.question}` : q.question;
         return {
           theme: q.theme || 'Cours',
-          front: q.question,
+          front: frontText,
           back: answerSummary
         };
       });
@@ -8082,6 +9389,17 @@
       const qText = document.getElementById('live-q-text');
       if (qText) qText.textContent = q.question;
 
+      const liveCtxBox = document.getElementById('live-q-context-box');
+      if (liveCtxBox) {
+        if (q.context) {
+          liveCtxBox.innerHTML = `<div class="font-extrabold text-indigo-900 uppercase tracking-wide">📋 ${escapeHtml(q.context_title || "Contexte de l'exercice")}</div><div class="whitespace-pre-line text-slate-800">${escapeHtml(q.context)}</div>`;
+          liveCtxBox.classList.remove('hidden');
+        } else {
+          liveCtxBox.classList.add('hidden');
+          liveCtxBox.innerHTML = '';
+        }
+      }
+
       const lockNotice = document.getElementById('live-q-locked-notice');
       const lockBtn = document.getElementById('live-btn-lock-answer');
       if (lockNotice) lockNotice.classList.add('hidden');
@@ -8635,7 +9953,18 @@
             <span class="text-xs text-slate-500">${formatRelativeSessionDate(err.lastAttemptAt)}</span>
           </div>
 
-          <p class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
+          ${q.context ? `
+            <div class="p-2.5 rounded-xl bg-white border border-slate-200 border-l-4 border-l-indigo-500 text-xs text-slate-700 leading-relaxed space-y-0.5">
+              <div class="font-extrabold text-indigo-900 uppercase tracking-wide text-[11px]">📋 ${escapeHtml(q.context_title || "Contexte de l'exercice")}</div>
+              <div class="whitespace-pre-line text-slate-800">${escapeHtml(q.context)}</div>
+            </div>
+          ` : ''}
+          ${q.tables_html ? `
+            <div class="p-2.5 rounded-xl bg-white border border-slate-300 overflow-x-auto space-y-2 text-slate-900">
+              ${q.tables_html}
+            </div>
+          ` : ''}
+          <p class="text-xs sm:text-sm font-bold text-slate-900 leading-snug whitespace-pre-line">
             ${escapeHtml(q.question)}
           </p>
 
@@ -9006,6 +10335,59 @@
               </div>
             </div>
           `;
+        } else if ('{{UE_CODE}}' === '303') {
+          // UE 303 (Statistiques en psychologie - S. Perrissol)
+          adviceContainer.innerHTML = `
+            <div class="p-3.5 rounded-xl bg-white/80 border border-amber-200/80 shadow-2xs space-y-1.5">
+              <div class="flex items-center gap-2 text-slate-900 font-bold flex-wrap">
+                <span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 text-[11px] font-extrabold">1. La Démarche Systématique (100% des exercices)</span>
+                <span>Variables (VI/VD/VC) → Assomptions (Shapiro-Wilk & Levene) → Choix du Test (Ch. 1 & Ch. 3)</span>
+              </div>
+              <p class="text-slate-600 text-xs pl-2 border-l-2 border-rose-300 leading-relaxed">
+                Chaque exercice d'examen suit exactement le même fil conducteur : identifiez si la VI est <strong>manipulée (= provoquée) ou repérée (= invoquée)</strong>, en <strong>inter-sujets ou intra-sujets (groupes appariés)</strong>, et si la VD est <strong>ordinale</strong> (item Likert à 4-5 modalités → médiane, Mann-Whitney ou Wilcoxon) ou <strong>d'intervalles</strong> (échelle continue en cm ou score total → moyenne). Sous Jamovi, vérifiez toujours <strong>Shapiro-Wilk</strong> (normalité si <em>p</em> ≥ .05) et, en inter-sujets uniquement, <strong>Levene</strong> (variances homogènes si <em>p</em> ≥ .05 → <em>t</em> de Student ; si <em>p</em> &lt; .05 → <em>t</em> de Welch).
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-white/80 border border-amber-200/80 shadow-2xs space-y-1.5">
+              <div class="flex items-center gap-2 text-slate-900 font-bold flex-wrap">
+                <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[11px] font-extrabold">2. Formulation de H0/H1 & Règle des Tables Critiques (Ch. 2, Ch. 4 & Ch. 5)</span>
+                <span>Moyennes (µ1, µ2) vs Rangs Moyens & Lecture de Tables</span>
+              </div>
+              <p class="text-slate-600 text-xs pl-2 border-l-2 border-amber-300 leading-relaxed">
+                Pour un <em>t</em> de Student, les hypothèses portent sur les <strong>moyennes µ1 et µ2 des populations parentes</strong> (H0 : µ1 = µ2) ; pour Mann-Whitney et Wilcoxon, elles portent obligatoirement sur les <strong>rangs moyens</strong>. Lors d'un calcul à la main, attention à l'inversion des tables : on rejette H0 si <strong>|<em>t</em> calculé| ≥ <em>t</em> table</strong> (avec ddl = <em>n</em>1 + <em>n</em>2 − 2 en indépendant, ddl = <em>N</em> − 1 en apparié), mais pour Mann-Whitney et Wilcoxon on rejette H0 si <strong><em>U</em> calculé ≤ <em>U</em> table</strong> ou <strong><em>W</em> calculé ≤ <em>W</em> table</strong> (en prenant pour <em>N</em> le nombre de différences non nulles !).
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 space-y-1">
+                <div class="font-bold text-rose-900 flex items-center gap-1.5">
+                  <span>⚠️</span> Piège éliminatoire : « On n'accepte jamais H0 »
+                </div>
+                <p class="text-rose-800 text-[11px] leading-snug">
+                  Dans les QCM à points négatifs (−0,5 ou −1 pt), toute proposition commençant par <strong>« On accepte H0 »</strong> est systématiquement fausse (cf. métaphore du Petit Chaperon Rouge) : lorsque <em>p</em> ≥ .05, on doit toujours cocher <strong>« On ne peut pas rejeter H0 »</strong> (ou « Aucune de ces réponses »).
+                </p>
+              </div>
+
+              <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1">
+                <div class="font-bold text-emerald-900 flex items-center gap-1.5">
+                  <span>🎯</span> Points assurés sur les Normes APA & Jamovi
+                </div>
+                <p class="text-emerald-800 text-[11px] leading-snug">
+                  Sur une sortie Jamovi, justifiez toujours votre décision par la <strong>valeur <em>p</em></strong> (jamais par <em>F</em>, <em>W</em>, <em>t</em> ou <em>U</em> seuls). Aux normes APA, écrivez <em>p</em> et <em>r<sub>rb</sub></em> sans zéro initial (<em>p</em> = .006), mais mettez un zéro et une <strong>valeur positive pour le <em>d</em> de Cohen</strong> (<em>d</em> = 0.506).
+                </p>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-indigo-50/90 border-2 border-indigo-300 space-y-1">
+              <div class="font-extrabold text-indigo-950 flex items-center gap-2 text-xs">
+                <span>📧</span>
+                <span>Mail de l'enseignant (S. Perrissol) — Allègement officiel sur les tailles d'effet :</span>
+              </div>
+              <p class="text-slate-800 text-xs leading-relaxed">
+                « Tous les éléments relatifs au <strong>calcul des tailles d'effet</strong> (les 3 <em>d</em> de Cohen pour les 3 <em>t</em> de Student et les 2 <em>r<sub>rb</sub></em> des tests de Mann-Whitney et de Wilcoxon) <strong>sont retirés du programme</strong>. Il faut en revanche être capable de les <strong>présenter aux normes APA à partir des tableaux de Jamovi</strong> (<strong>penser à enlever le signe négatif</strong>) et de les <strong>analyser</strong> (taille d'effet <em>petite, moyenne ou grande</em>). »
+              </p>
+            </div>
+          `;
         } else {
           // UE 304 (Clinique)
           adviceContainer.innerHTML = `
@@ -9199,7 +10581,12 @@
                 ${escapeHtml(q.theme || '')}
               </span>
             </div>
-            <div class="text-xs sm:text-sm font-semibold text-slate-900 leading-snug">
+            ${q.context ? `
+              <div class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 border-l-2 border-l-indigo-500 p-2 rounded-lg leading-relaxed whitespace-pre-line">
+                <strong class="text-indigo-900">📋 ${escapeHtml(q.context_title || "Contexte de l'exercice")} :</strong> ${escapeHtml(q.context)}
+              </div>
+            ` : ''}
+            <div class="text-xs sm:text-sm font-semibold text-slate-900 leading-snug whitespace-pre-line">
               ${escapeHtml(q.question)}
             </div>
           </td>
@@ -9885,10 +11272,37 @@ Réponds STRICTEMENT par un tableau JSON valide respectant cette structure exact
       document.addEventListener('keydown', function (e) {
         if (e.ctrlKey || e.metaKey || e.altKey) return;
 
-        // Escape closes the AI modal
+        // Escape closes the Annale viewer, Annexes or AI modal
+        const annaleModal = document.getElementById('annale-viewer-modal');
+        if (e.key === 'Escape' && annaleModal && !annaleModal.classList.contains('hidden')) {
+          closeAnnaleViewerModal();
+          return;
+        }
+        const annexesModal = document.getElementById('annexes-modal');
+        if (e.key === 'Escape' && annexesModal && !annexesModal.classList.contains('hidden')) {
+          closeAnnexesModal();
+          return;
+        }
         if (e.key === 'Escape' && aiModal && !aiModal.classList.contains('hidden')) {
           closeAiGeneratorModal();
           return;
+        }
+
+        // '/' focuses the search bar on the Themes / Documents tab
+        const tag = (e.target.tagName || '').toLowerCase();
+        if (e.key === '/' && tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+          const themesTab = document.getElementById('tab-content-themes');
+          if (themesTab && !themesTab.classList.contains('hidden')) {
+            const sourceView = document.getElementById('selection-view-source');
+            const targetInput = (sourceView && !sourceView.classList.contains('hidden'))
+              ? document.getElementById('source-search-input')
+              : document.getElementById('theme-search-input');
+            if (targetInput) {
+              e.preventDefault();
+              targetInput.focus();
+              return;
+            }
+          }
         }
 
         // Quiz shortcuts only while the quiz tab is visible and no modal is open
@@ -9896,8 +11310,8 @@ Réponds STRICTEMENT par un tableau JSON valide respectant cette structure exact
         if (!quizTab || quizTab.classList.contains('hidden')) return;
         if (typeof activeQuiz === 'undefined' || !activeQuiz) return;
         if (aiModal && !aiModal.classList.contains('hidden')) return;
+        if (annexesModal && !annexesModal.classList.contains('hidden')) return;
         if (authModal && authModal.offsetParent !== null) return;
-        const tag = (e.target.tagName || '').toLowerCase();
         if (tag === 'input' && e.target.type !== 'checkbox' && e.target.type !== 'radio') return;
         if (tag === 'textarea' || tag === 'select') return;
 

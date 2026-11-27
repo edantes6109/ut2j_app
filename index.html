@@ -409,7 +409,7 @@
       <span class="auth-badge">Portail Privé • L2 Psychologie UT2J</span>
       <h2 class="auth-title">Connexion Membre</h2>
       <p class="auth-desc">
-        Identifiez-vous une seule fois pour accéder à votre profil global, vos statistiques et vos espaces d'entraînement <strong>UE 301</strong> &amp; <strong>UE 304</strong>.
+        Identifiez-vous une seule fois pour accéder à votre profil global, vos statistiques et vos espaces d'entraînement <strong>UE 301</strong>, <strong>UE 303</strong> &amp; <strong>UE 304</strong>.
       </p>
     </div>
 
@@ -504,7 +504,36 @@
           </div>
         </a>
       </div>
-      <div class="card-wrapper" data-ue-code="304" data-total-q="130">
+      <div class="card-wrapper" data-ue-code="303" data-total-q="158">
+        <a class="card" href="./303/index.html">
+          <div class="card-header">
+            <span class="badge">UE 303</span>
+            <span class="icon">📊</span>
+          </div>
+          <div class="title">Statistiques en Psychologie</div>
+          <div class="meta">
+            <span>L2 Psychologie</span> • <span>158 questions</span> • <span>8 sessions d'annales</span>
+          </div>
+          <div class="ue-progress-strip" id="ue-progress-303">
+            <div class="ue-progress-top">
+              <span id="ue-cov-text-303">Votre avancement : 0% (0/158)</span>
+              <span class="ue-avg" id="ue-avg-text-303">Aucun test</span>
+            </div>
+            <div class="ue-bar-bg">
+              <div class="ue-bar-fill" id="ue-bar-303" style="width: 0%"></div>
+            </div>
+            <div class="ue-progress-bottom">
+              <span class="ue-err-label" id="ue-err-text-303">✨ Prêt à démarrer vos révisions</span>
+              <span class="ue-profile-link" onclick="openUeProfile(event, '303')">Mon Profil →</span>
+            </div>
+          </div>
+          <div class="action">
+            <span>Accéder aux révisions</span>
+            <span>→</span>
+          </div>
+        </a>
+      </div>
+      <div class="card-wrapper" data-ue-code="304" data-total-q="177">
         <a class="card" href="./304/index.html">
           <div class="card-header">
             <span class="badge">UE 304</span>
@@ -512,11 +541,11 @@
           </div>
           <div class="title">Psychologie Clinique &amp; Psychopathologies Plurielles</div>
           <div class="meta">
-            <span>L2 Psychologie</span> • <span>130 questions</span> • <span>7 sessions d'annales</span>
+            <span>L2 Psychologie</span> • <span>177 questions</span> • <span>9 sessions d'annales</span>
           </div>
           <div class="ue-progress-strip" id="ue-progress-304">
             <div class="ue-progress-top">
-              <span id="ue-cov-text-304">Votre avancement : 0% (0/130)</span>
+              <span id="ue-cov-text-304">Votre avancement : 0% (0/177)</span>
               <span class="ue-avg" id="ue-avg-text-304">Aucun test</span>
             </div>
             <div class="ue-bar-bg">
@@ -542,7 +571,7 @@
 
   <script>
     const ALLOWED_CREDENTIAL_HASHES = ["1cd886681f5317268ea85c2a71e1a7725dc358c00dd01bfa174eb2e958cfde57", "cd1a7b935298df7e843e18daf04fabf0c0cfe7d0de02d598a73b9ac5c4a2ff5e", "4cfd05f39dc394883800df52d23ef5b8d1d804f2f6970a5e08dd8a962158329c", "21b90a74a9caaf8244ea0a8a0b1b27fcf0a14e1a8d9fa383e64648bf466c9b2e", "8c8cd0c52ede6fa1d466b2da9606dc3014c473db60f3fd10e41bf8ecea78c80e", "79d3ca63bf47b21ffef50f388bde0684b59c4196bbf8d99991199da1870bcd5d"];
-    const AVAILABLE_UES = ["301", "304"];
+    const AVAILABLE_UES = ["301", "303", "304"];
     let activeHubEmail = '';
     let activeHubPin = '';
 
@@ -651,6 +680,10 @@
       if (nextUe && AVAILABLE_UES.includes(nextUe)) {
         let target = './' + nextUe + '/index.html';
         const q = new URLSearchParams();
+        if (activeHubEmail && activeHubPin) {
+          q.set('email', activeHubEmail);
+          q.set('pin', activeHubPin);
+        }
         if (liveCode) q.set('live', liveCode);
         if (q.toString()) target += '?' + q.toString();
         window.location.href = target;
@@ -663,8 +696,15 @@
       if (main) main.style.display = 'block';
 
       document.querySelectorAll('a.card').forEach(a => {
-        const href = a.getAttribute('href');
-        a.href = href.split('?')[0];
+        const baseHref = a.getAttribute('href').split('?')[0];
+        if (activeHubEmail && activeHubPin) {
+          const q = new URLSearchParams();
+          q.set('email', activeHubEmail);
+          q.set('pin', activeHubPin);
+          a.href = baseHref + '?' + q.toString();
+        } else {
+          a.href = baseHref;
+        }
       });
 
       const badge = document.getElementById('user-session-badge');
@@ -717,8 +757,19 @@
       window.location.href = './' + ueCode + '/index.html?tab=profile';
     }
 
+    const HUB_PROFILE_ALIASES = {
+      'edantes610@protonmail.com': 'k.burdillat@tbs-education.org',
+      'k.burdillat@tbs-education.org': 'k.burdillat@tbs-education.org'
+    };
+
+    function getCanonicalHubProfileEmail(email) {
+      const norm = (email || '').trim().toLowerCase() || 'invite.local';
+      return HUB_PROFILE_ALIASES[norm] || norm;
+    }
+
     function renderHubMemberDashboard(email) {
-      const normEmail = (email || '').trim().toLowerCase() || 'invite.local';
+      const rawEmail = (email || '').trim().toLowerCase() || 'invite.local';
+      const normEmail = getCanonicalHubProfileEmail(rawEmail);
       let totalSessions = 0;
       let weightedPctSum = 0;
       let totalSeconds = 0;
@@ -732,6 +783,30 @@
         try {
           const raw = localStorage.getItem(storageKey);
           if (raw) profile = JSON.parse(raw);
+          if (normEmail === 'k.burdillat@tbs-education.org') {
+            const legacyKey = `ut2j_profile_v1_${code}_edantes610@protonmail.com`;
+            const legacyRaw = localStorage.getItem(legacyKey);
+            if (legacyRaw) {
+              const legacyProfile = JSON.parse(legacyRaw);
+              if (!profile) {
+                profile = legacyProfile;
+              } else if (legacyProfile && Array.isArray(legacyProfile.sessions)) {
+                const seenIds = new Set((profile.sessions || []).map(s => s && s.id).filter(Boolean));
+                legacyProfile.sessions.forEach(s => {
+                  if (s && (!s.id || !seenIds.has(s.id))) {
+                    profile.sessions = profile.sessions || [];
+                    profile.sessions.push(s);
+                  }
+                });
+                profile.questionStats = Object.assign({}, legacyProfile.questionStats || {}, profile.questionStats || {});
+              }
+              if (profile) {
+                profile.email = normEmail;
+                localStorage.setItem(storageKey, JSON.stringify(profile));
+                localStorage.removeItem(legacyKey);
+              }
+            }
+          }
         } catch (err) {}
 
         const covEl = document.getElementById('ue-cov-text-' + code);
@@ -830,11 +905,13 @@
       const savedEmail = normalizeEmail(
         localStorage.getItem('ut2j_auth_email') ||
         localStorage.getItem('ue301_auth_email') ||
+        localStorage.getItem('ue303_auth_email') ||
         localStorage.getItem('ue304_auth_email') || ''
       );
       const savedPin = normalizePin(
         localStorage.getItem('ut2j_auth_pin') ||
         localStorage.getItem('ue301_auth_pin') ||
+        localStorage.getItem('ue303_auth_pin') ||
         localStorage.getItem('ue304_auth_pin') || ''
       );
 

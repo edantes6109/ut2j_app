@@ -259,6 +259,56 @@ def build_ue(code):
     ai_discipline = ai_cfg.get("discipline", cfg.get("title", f"UE {code}"))
     ai_instructions = ai_cfg.get("prompt_instructions", "")
 
+    perim_cfg = course_cfg.get("exam_perimeter")
+    exam_perimeter_exclude = perim_cfg.get("exclude_theme_substrings", []) if isinstance(perim_cfg, dict) else []
+    exam_perimeter_html = ""
+    if isinstance(perim_cfg, dict) and perim_cfg.get("title"):
+        has_action_btn = bool(exam_perimeter_exclude)
+        btn_html = ""
+        if has_action_btn:
+            btn_html = """
+          <button type="button" id="btn-select-exam-perimeter" onclick="selectExamPerimeter()" class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 cursor-pointer self-start sm:self-auto shrink-0">
+            <span>🎯</span>
+            <span id="btn-select-exam-perimeter-label">Sélectionner uniquement le périmètre du partiel</span>
+          </button>"""
+        elif perim_cfg.get("badge_right"):
+            btn_html = f"""
+          <span class="px-3 py-1 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold self-start sm:self-auto shrink-0">
+            {html_lib.escape(perim_cfg.get("badge_right", ""))}
+          </span>"""
+        p1_icon = html_lib.escape(perim_cfg.get("part1_icon", "🧠"))
+        p2_icon = html_lib.escape(perim_cfg.get("part2_icon", "📊"))
+        p1_label = html_lib.escape(perim_cfg.get("part1_label", "Partie 1 • " + perim_cfg.get("part1_teacher", "")))
+        p2_label = html_lib.escape(perim_cfg.get("part2_label", "Partie 2 • " + perim_cfg.get("part2_teachers", "")))
+        exam_perimeter_html = f"""
+      <!-- Official Exam Perimeter Notice -->
+      <div class="card-white rounded-2xl p-4 sm:p-5 shadow-sm border-2 border-amber-300 bg-gradient-to-r from-amber-50/80 via-white to-indigo-50/40 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-amber-200/80 pb-2.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500 text-white shadow-2xs">📌 CONSIGNES OFFICIELLES DE L'ENSEIGNANT</span>
+            <h2 class="text-xs sm:text-sm font-extrabold text-slate-900">{html_lib.escape(perim_cfg.get("title", ""))}</h2>
+          </div>{btn_html}
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-white/90 border border-slate-200 space-y-1.5">
+            <div class="font-extrabold text-indigo-900 flex items-center gap-1.5">
+              <span>{p1_icon}</span>
+              <span>{p1_label}</span>
+            </div>
+            <p class="text-slate-700 leading-relaxed"><strong class="text-emerald-700">✓ Inclus :</strong> {html_lib.escape(perim_cfg.get("part1_included", ""))}</p>
+            <p class="text-slate-600 leading-relaxed"><strong class="text-rose-700">✗ Retiré du programme :</strong> {html_lib.escape(perim_cfg.get("part1_excluded", ""))}</p>
+          </div>
+          <div class="p-3 rounded-xl bg-white/90 border border-slate-200 space-y-1.5">
+            <div class="font-extrabold text-indigo-900 flex items-center gap-1.5">
+              <span>{p2_icon}</span>
+              <span>{p2_label}</span>
+            </div>
+            <p class="text-slate-700 leading-relaxed"><strong class="text-emerald-700">✓ Attendu à l'examen :</strong> {html_lib.escape(perim_cfg.get("part2_included", ""))}</p>
+            <p class="text-slate-600 leading-relaxed"><strong class="text-amber-800">⚠️ Points d'attention :</strong> {html_lib.escape(perim_cfg.get("part2_excluded", ""))}</p>
+          </div>
+        </div>
+      </div>"""
+
     print(f"\n=== UE {code} ===")
     print(f"   Loaded {len(qcm)} QCM, {len(open_q)} Open, {len(ai_bank)} AI bank items, {len(users)} authorized user(s).")
     print(f"   Structure: {len(categories)} categories, {total_sessions_count} official documents ({total_qcm_sessions} QCM, {total_open_sessions} Open).")
@@ -298,6 +348,8 @@ def build_ue(code):
         "{{ANNALES_YEARS_RANGE}}": years_range,
         "{{AI_DISCIPLINE}}": esc(ai_discipline),
         "{{AI_PROMPT_INSTRUCTIONS}}": esc(ai_instructions),
+        "{{EXAM_PERIMETER_HTML}}": exam_perimeter_html,
+        "{{EXAM_PERIMETER_EXCLUDE_JS}}": js_json(exam_perimeter_exclude),
     }
     for token, value in substitutions.items():
         page = page.replace(token, value)
@@ -344,7 +396,7 @@ def build_landing(ues):
 
         title = html_lib.escape(cfg.get("title", f"UE {code}"))
         level = html_lib.escape(cfg.get("level", "L2 Psychologie"))
-        icon = "👶" if code == "301" else ("🧠" if code == "304" else "📚")
+        icon = "👶" if code == "301" else ("📊" if code == "303" else ("🧠" if code == "304" else "📚"))
 
         cards.append(f"""
       <div class="card-wrapper" data-ue-code="{html_lib.escape(code)}" data-total-q="{total_q}">
@@ -792,7 +844,7 @@ def build_landing(ues):
       <span class="auth-badge">Portail Privé • L2 Psychologie UT2J</span>
       <h2 class="auth-title">Connexion Membre</h2>
       <p class="auth-desc">
-        Identifiez-vous une seule fois pour accéder à votre profil global, vos statistiques et vos espaces d'entraînement <strong>UE 301</strong> &amp; <strong>UE 304</strong>.
+        Identifiez-vous une seule fois pour accéder à votre profil global, vos statistiques et vos espaces d'entraînement <strong>UE 301</strong>, <strong>UE 303</strong> &amp; <strong>UE 304</strong>.
       </p>
     </div>
 
@@ -977,6 +1029,10 @@ def build_landing(ues):
       if (nextUe && AVAILABLE_UES.includes(nextUe)) {
         let target = './' + nextUe + '/index.html';
         const q = new URLSearchParams();
+        if (activeHubEmail && activeHubPin) {
+          q.set('email', activeHubEmail);
+          q.set('pin', activeHubPin);
+        }
         if (liveCode) q.set('live', liveCode);
         if (q.toString()) target += '?' + q.toString();
         window.location.href = target;
@@ -989,8 +1045,15 @@ def build_landing(ues):
       if (main) main.style.display = 'block';
 
       document.querySelectorAll('a.card').forEach(a => {
-        const href = a.getAttribute('href');
-        a.href = href.split('?')[0];
+        const baseHref = a.getAttribute('href').split('?')[0];
+        if (activeHubEmail && activeHubPin) {
+          const q = new URLSearchParams();
+          q.set('email', activeHubEmail);
+          q.set('pin', activeHubPin);
+          a.href = baseHref + '?' + q.toString();
+        } else {
+          a.href = baseHref;
+        }
       });
 
       const badge = document.getElementById('user-session-badge');
@@ -1043,8 +1106,19 @@ def build_landing(ues):
       window.location.href = './' + ueCode + '/index.html?tab=profile';
     }
 
+    const HUB_PROFILE_ALIASES = {
+      'edantes610@protonmail.com': 'k.burdillat@tbs-education.org',
+      'k.burdillat@tbs-education.org': 'k.burdillat@tbs-education.org'
+    };
+
+    function getCanonicalHubProfileEmail(email) {
+      const norm = (email || '').trim().toLowerCase() || 'invite.local';
+      return HUB_PROFILE_ALIASES[norm] || norm;
+    }
+
     function renderHubMemberDashboard(email) {
-      const normEmail = (email || '').trim().toLowerCase() || 'invite.local';
+      const rawEmail = (email || '').trim().toLowerCase() || 'invite.local';
+      const normEmail = getCanonicalHubProfileEmail(rawEmail);
       let totalSessions = 0;
       let weightedPctSum = 0;
       let totalSeconds = 0;
@@ -1058,6 +1132,30 @@ def build_landing(ues):
         try {
           const raw = localStorage.getItem(storageKey);
           if (raw) profile = JSON.parse(raw);
+          if (normEmail === 'k.burdillat@tbs-education.org') {
+            const legacyKey = `ut2j_profile_v1_${code}_edantes610@protonmail.com`;
+            const legacyRaw = localStorage.getItem(legacyKey);
+            if (legacyRaw) {
+              const legacyProfile = JSON.parse(legacyRaw);
+              if (!profile) {
+                profile = legacyProfile;
+              } else if (legacyProfile && Array.isArray(legacyProfile.sessions)) {
+                const seenIds = new Set((profile.sessions || []).map(s => s && s.id).filter(Boolean));
+                legacyProfile.sessions.forEach(s => {
+                  if (s && (!s.id || !seenIds.has(s.id))) {
+                    profile.sessions = profile.sessions || [];
+                    profile.sessions.push(s);
+                  }
+                });
+                profile.questionStats = Object.assign({}, legacyProfile.questionStats || {}, profile.questionStats || {});
+              }
+              if (profile) {
+                profile.email = normEmail;
+                localStorage.setItem(storageKey, JSON.stringify(profile));
+                localStorage.removeItem(legacyKey);
+              }
+            }
+          }
         } catch (err) {}
 
         const covEl = document.getElementById('ue-cov-text-' + code);
@@ -1156,11 +1254,13 @@ def build_landing(ues):
       const savedEmail = normalizeEmail(
         localStorage.getItem('ut2j_auth_email') ||
         localStorage.getItem('ue301_auth_email') ||
+        localStorage.getItem('ue303_auth_email') ||
         localStorage.getItem('ue304_auth_email') || ''
       );
       const savedPin = normalizePin(
         localStorage.getItem('ut2j_auth_pin') ||
         localStorage.getItem('ue301_auth_pin') ||
+        localStorage.getItem('ue303_auth_pin') ||
         localStorage.getItem('ue304_auth_pin') || ''
       );
 
