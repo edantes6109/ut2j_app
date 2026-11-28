@@ -130,11 +130,38 @@
       "year": "2018-2019",
       "session": "Session 1",
       "description": "20 QCMs avec corrigé officiel certifié (niveaux descriptif/explicatif, Schreber, perversion, etc.)."
+    },
+    {
+      "id": "doc-entrainement-expert",
+      "name": "Entraînement Approfondi – Perversion, Narcissisme & Thèmes Majeurs",
+      "filename": "304_Entrainement_Approfondi_Perversion_Narcissisme.pdf",
+      "format": "25 QCM Experts • 2 Questions ouvertes",
+      "year": "2025-2026",
+      "session": "Épreuves & Annales Ciblées",
+      "description": "Questions exigeantes de niveau partiel ciblant la perversion (fétichisme, clivage, déni, Racamier), le narcissisme (primaire/secondaire, anaclitique, deuil, blessure) et les grands thèmes d'examen (psychose/névrose, DSM vs clinique)."
+    },
+    {
+      "id": "doc-cm-2025-2026",
+      "name": "CM 1, 3, 4 & 5 (Cours Magistraux) – Harrati & Vavassori",
+      "filename": "CM_1_3_4_5_Psycho_Clinique_2025_2026.pdf",
+      "format": "18 QCM Ciblés • 2 Questions ouvertes",
+      "year": "2025-2026",
+      "session": "Cours Magistraux (CM 1, 3, 4, 5)",
+      "description": "Questions issues directement des diaporamas et commentaires des CM 1 (tendance humaniste, Weisberg 2008, Freud 1938), CM 3-4 (processus/organisation/structure, névroses) et CM 5 (psychoses chroniques, BDA, psychose puerpérale, PMD)."
     }
   ],
   "ai": {
     "discipline": "psychologie clinique et psychopathologie",
     "prompt_instructions": "Génère une série de questions d'examen universitaire inédites conformes au programme d'orientation psychanalytique (Partie 1) et approche multidimensionnelle/DSM (Partie 2)."
+  },
+  "exam_perimeter": {
+    "title": "Périmètre Officiel du Partiel – UE 304",
+    "part1_teacher": "David Vavassori",
+    "part1_included": "Les 5 premiers CM jusqu'à la psychose incluse (CM 1 à CM 5) ainsi que les textes présentés dans le document TD jusqu'au 4e TD.",
+    "part1_excluded": "La Perversion (dernière section / CM 6) est hors périmètre.",
+    "part2_teachers": "Amélie Rousseau & Nathalène Séjourné",
+    "part2_included": "Approche biopsychosociale / multidimensionnelle (CM1/TD1), Méthodes d'évaluation psychologique (CM3/TD3), Annonce diagnostique & psychoéducation (CM4/TD4) et Psychopathologie développementale (CM5/TD5).",
+    "part2_excluded": "Les cours sur les classifications (CM2 / DSM) et l'exemple du Trouble du Spectre de l'Autisme (CM6) ne feront pas l'objet d'une évaluation.",
+    "exclude_theme_substrings": ["perversion", "classifications", "dsm"]
   }
 }
-

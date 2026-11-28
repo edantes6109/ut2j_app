@@ -1,0 +1,144 @@
+{
+  "parts": {
+    "part1": {
+      "icon": "📐",
+      "title": "Partie 1 • Démarche Expérimentale, Variables & Hypothèses Inférentielles"
+    },
+    "part2": {
+      "icon": "📊",
+      "title": "Partie 2 • Conditions d'Application, Tests Statistiques & Normes APA"
+    }
+  },
+  "categories": [
+    {
+      "id": "ch1",
+      "partNum": 1,
+      "title": "Chapitre 1 • Variables & Plans Expérimentaux (VI, VD, VC, Échelles)",
+      "short_pill": "📐 Ch.1 : Variables & Plans",
+      "description": "VI manipulée (provoquée) vs repérée (invoquée), VD, variable contrôlée, échelles (nominale, ordinale, d'intervalles), inter-sujets vs intra-sujets (groupes appariés)",
+      "filter_js": "t.includes('Ch. 1') || t.includes('Ch.1')"
+    },
+    {
+      "id": "ch2",
+      "partNum": 1,
+      "title": "Chapitre 2 • Hypothèses Statistiques (H0 / H1), Seuil α & Décision",
+      "short_pill": "🎯 Ch.2 : Hypothèses & Décision",
+      "description": "Hypothèse nulle H0 vs alternative H1, unilatérale vs bilatérale, formulation en moyennes (µ1, µ2) vs rangs moyens, valeur p, erreurs de type 1 et 2, rejet vs non-rejet de H0",
+      "filter_js": "t.includes('Ch. 2') || t.includes('Ch.2')"
+    },
+    {
+      "id": "ch3",
+      "partNum": 2,
+      "title": "Chapitre 3 • Conditions d'Application (Shapiro-Wilk & Levene) & Choix du Test",
+      "short_pill": "🔍 Ch.3 : Assomptions & Choix",
+      "description": "Test de normalité de Shapiro-Wilk (W, p), test d'homogénéité des variances de Levene (F, p), arbre de décision entre tests paramétriques et non paramétriques, lecture graphique",
+      "filter_js": "t.includes('Ch. 3') || t.includes('Ch.3')"
+    },
+    {
+      "id": "ch4",
+      "partNum": 2,
+      "title": "Chapitre 4 • Tests pour Échantillons Indépendants (t de Student, Welch, Mann-Whitney)",
+      "short_pill": "⚖️ Ch.4 : Éch. Indépendants",
+      "description": "t de Student inter-sujets, t de Welch (variances hétérogènes), U de Mann-Whitney, degrés de liberté (n1+n2-2), lecture des tables critiques, d de Cohen et rrb, rédaction APA",
+      "filter_js": "t.includes('Ch. 4') || t.includes('Ch.4')"
+    },
+    {
+      "id": "ch5",
+      "partNum": 2,
+      "title": "Chapitre 5 • Tests pour Échantillons Appariés & Échantillon Unique (t apparié, Wilcoxon, Signe)",
+      "short_pill": "🔄 Ch.5 : Appariés & Unique",
+      "description": "t de Student à mesures répétées (ddl = N-1), W des rangs signés de Wilcoxon, test du signe, t pour échantillon unique (valeur de référence µ0), calculs de rangs, normes APA",
+      "filter_js": "t.includes('Ch. 5') || t.includes('Ch.5')"
+    }
+  ],
+  "official_documents": [
+    {
+      "id": "doc-2024-2025-s1",
+      "name": "2024-2025 – Session 1",
+      "filename": "303 Annale - 2024_2025 - session 1 - corrigé.pdf",
+      "format": "14 QCM",
+      "year": "2024-2025",
+      "session": "Session 1 (CCF & CT)",
+      "description": "Dernière annale officielle avec corrigé officiel commenté par S. Perrissol (catastrophe naturelle à Valence, comparaison Séville/Madrid)."
+    },
+    {
+      "id": "doc-2024-2025-blanc",
+      "name": "2024-2025 – Examen Blanc",
+      "filename": "303 Annale- examen blanc 2024-25.pdf (+ CORRECTION.pdf)",
+      "format": "14 QCM",
+      "year": "2024-2025",
+      "session": "Examen Blanc Officiel",
+      "description": "Sujet d'examen blanc officiel avec diaporama de correction détaillé pas-à-pas (mouvement anti-vaccin, intervention présidentielle et calcul complet de Wilcoxon)."
+    },
+    {
+      "id": "doc-2023-2024-s1",
+      "name": "2023-2024 – Session 1",
+      "filename": "303 Annale - 2023_2024 - Session 1.pdf (+ CORRECTION.pdf)",
+      "format": "17 QCM",
+      "year": "2023-2024",
+      "session": "Session 1 (Janvier 2024)",
+      "description": "Épreuve officielle avec corrigé commenté complet (supporters OM vs PSG et arbitrage, immersion en réalité virtuelle vs télévision sous Jamovi)."
+    },
+    {
+      "id": "doc-2023-blanc2",
+      "name": "2023-2024 – Examen Blanc n°2",
+      "filename": "303 Examen blanc 2023 n°2.pdf",
+      "format": "15 QCM",
+      "year": "2023-2024",
+      "session": "Examen Blanc n°2",
+      "description": "Épreuve d'entraînement complète sous Jamovi : thérapie MBSR vs ateliers dessin sur le stress perçu (Cohen) et suivi longitudinal des affects positifs (SPANE) à 6 et 12 mois."
+    },
+    {
+      "id": "doc-2022-2023-s1",
+      "name": "2022-2023 – Session 1",
+      "filename": "303 Annale - 2022_2023 - session 1.pdf",
+      "format": "16 QCM",
+      "year": "2022-2023",
+      "session": "Session 1 (Janvier 2023)",
+      "description": "Annale officielle UT2J : impact de la présentation des rabais chez Amozan Express (Mann-Whitney après rupture de normalité) et échelle de frustration des chasseurs (Wilcoxon)."
+    },
+    {
+      "id": "doc-2016-2017-s1",
+      "name": "2016-2017 – Session 1",
+      "filename": "303 Annale - 2016-2017 Session 1-1.pdf",
+      "format": "18 QCM",
+      "year": "2016-2017",
+      "session": "Session 1",
+      "description": "Annale historique (impact des vœux présidentiels télévisés avec test du signe, et satisfaction politique gauche vs droite avec calcul manuel de Mann-Whitney)."
+    },
+    {
+      "id": "doc-entrainement-similaire",
+      "name": "Entraînement Intensif – Cas Similaires aux Annales (S. Perrissol)",
+      "filename": "PY00303T-SI_26-27-R-IRIS.pdf (Cas inédits type examen)",
+      "format": "20 QCM",
+      "year": "2025-2026",
+      "session": "Sujets Types & Calculs",
+      "description": "20 QCM d'entraînement calqués sur la structure exacte des annales de S. Perrissol : sorties Jamovi, pièges H0/H1, t de Welch, calcul manuel de Mann-Whitney et Wilcoxon, t à échantillon unique et normes APA."
+    },
+    {
+      "id": "doc-questions-ouvertes",
+      "name": "Exercices Rédactionnels & Calculs Pas-à-Pas – UE303",
+      "filename": "PY00303T-SI_26-27-R-IRIS.pdf (Syllabus officiel)",
+      "format": "10 Exercices ouverts",
+      "year": "Entraînement",
+      "session": "Méthodologie & Calculs",
+      "description": "10 exercices ouverts couvrant toute la méthodologie exigée au partiel : arbre de décision, lecture commentée de tableaux Jamovi, calculs manuels détaillés (Student, Mann-Whitney, Wilcoxon, d de Cohen) et rédaction APA."
+    }
+  ],
+  "ai": {
+    "discipline": "statistiques inférentielles en psychologie",
+    "prompt_instructions": "Questions conformes aux examens de l'UE 303 Statistiques en psychologie (Stéphane Perrissol, UT2J) : identification VI (manipulée/provoquée vs repérée/invoquée, inter-sujets vs intra-sujets), VD (nominale, ordinale, d'intervalles), variable contrôlée, hypothèses H0 et H1 (unilatérale/bilatérale, en moyennes µ1/µ2 ou en rangs moyens), conditions d'application sous Jamovi (Shapiro-Wilk pour la normalité, Levene pour l'homogénéité des variances avec seuil p = .05), choix et interprétation des tests (t de Student indépendant, t de Welch, U de Mann-Whitney, t de Student apparié, W de Wilcoxon, t pour échantillon unique), présentation APA et interprétation des tailles d'effet (d de Cohen, corrélation entre rangs bisériés rrb — le calcul manuel des tailles d'effet est retiré du programme), interdiction formelle d'écrire 'on accepte H0' (toujours 'on ne rejette pas H0'), et rédaction des conclusions aux normes APA."
+  },
+  "exam_perimeter": {
+    "title": "Mail de l'enseignant (S. Perrissol) — Allègement sur les Tailles d'Effet (d de Cohen & rrb)",
+    "badge_right": "📧 Info Examen UE 303",
+    "part1_icon": "✂️",
+    "part1_label": "Calcul manuel des tailles d'effet (Retiré du programme)",
+    "part1_included": "Calcul manuel des statistiques de test : t de Student (indépendant, apparié, unique), U de Mann-Whitney et W de Wilcoxon + lecture des tables critiques.",
+    "part1_excluded": "Tous les éléments relatifs au CALCUL des tailles d'effet (les 3 d de Cohen pour les 3 t de Student et les 2 rrb des tests de Mann-Whitney et de Wilcoxon) sont retirés du programme.",
+    "part2_icon": "🎯",
+    "part2_label": "Présentation aux normes APA & Analyse (Maintenus à l'examen)",
+    "part2_included": "Il faut être capable de présenter les tailles d'effet (d de Cohen et rrb) aux normes APA à partir des tableaux de Jamovi et de les analyser (taille d'effet petite, moyenne ou grande).",
+    "part2_excluded": "Penser à enlever le signe négatif du d de Cohen ou rrb affiché par Jamovi (ex: d = -0.506 → d = 0.506) ! Seuils : d de Cohen (petit ≥ 0.20, moyen ≥ 0.50, grand ≥ 0.80) ; rrb (petit ≥ .01, moyen ≥ .30, grand ≥ .50)."
+  }
+}

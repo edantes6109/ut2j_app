@@ -27,6 +27,13 @@ qcm_project/
 │   ├── docs/                # Documents de cours, corrigés officiels et bases Excel
 │   ├── scripts/             # Scripts de génération et maintenance de la base
 │   └── index.html           # Application web générée pour l'UE 301
+├── 303/                     # UE 303 — Statistiques en Psychologie
+│   ├── ue.json              # Métadonnées de l'UE
+│   ├── config.json          # Configuration des chapitres et documents officiels
+│   ├── data/                # Bases de données JSON
+│   ├── docs/                # Documents de cours, annales corrigées et base Excel
+│   ├── scripts/             # Scripts de génération et maintenance de la base
+│   └── index.html           # Application web générée pour l'UE 303
 └── 304/                     # UE 304 — Psychologie Clinique & Psychopathologie
     ├── ue.json              # Métadonnées de l'UE
     ├── config.json          # Configuration des chapitres et documents officiels
@@ -45,6 +52,7 @@ qcm_project/
 npm install            # une seule fois (installe Tailwind CSS pour la compilation locale)
 python3 build.py       # compile toutes les UE et la page d'accueil
 python3 build.py 301   # compile uniquement l'UE 301
+python3 build.py 303   # compile uniquement l'UE 303
 python3 build.py 304   # compile uniquement l'UE 304
 ```
 
@@ -62,4 +70,5 @@ Le script précompile et inline le CSS Tailwind (aucun appel externe ni CDN requ
 3. Le site est servi directement :
    - Portail d'accueil : `https://<username>.github.io/<repo>/`
    - UE 301 : `https://<username>.github.io/<repo>/301/index.html`
+   - UE 303 : `https://<username>.github.io/<repo>/303/index.html`
    - UE 304 : `https://<username>.github.io/<repo>/304/index.html`
