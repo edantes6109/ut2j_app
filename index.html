@@ -783,30 +783,68 @@
         try {
           const raw = localStorage.getItem(storageKey);
           if (raw) profile = JSON.parse(raw);
+          const legacyKeys = [];
           if (normEmail === 'k.burdillat@tbs-education.org') {
-            const legacyKey = `ut2j_profile_v1_${code}_edantes610@protonmail.com`;
+            legacyKeys.push(`ut2j_profile_v1_${code}_edantes610@protonmail.com`);
+          }
+          if (normEmail !== 'invite.local') {
+            legacyKeys.push(`ut2j_profile_v1_${code}_invite.local`);
+          }
+          legacyKeys.forEach(legacyKey => {
             const legacyRaw = localStorage.getItem(legacyKey);
-            if (legacyRaw) {
-              const legacyProfile = JSON.parse(legacyRaw);
-              if (!profile) {
-                profile = legacyProfile;
-              } else if (legacyProfile && Array.isArray(legacyProfile.sessions)) {
+            if (!legacyRaw) return;
+            const legacyProfile = JSON.parse(legacyRaw);
+            if (!profile) {
+              profile = legacyProfile;
+            } else if (legacyProfile && typeof legacyProfile === 'object') {
+              if (Array.isArray(legacyProfile.sessions)) {
                 const seenIds = new Set((profile.sessions || []).map(s => s && s.id).filter(Boolean));
+                profile.sessions = profile.sessions || [];
                 legacyProfile.sessions.forEach(s => {
                   if (s && (!s.id || !seenIds.has(s.id))) {
-                    profile.sessions = profile.sessions || [];
                     profile.sessions.push(s);
+                    if (s.id) seenIds.add(s.id);
                   }
                 });
-                profile.questionStats = Object.assign({}, legacyProfile.questionStats || {}, profile.questionStats || {});
+                profile.sessions.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
               }
-              if (profile) {
-                profile.email = normEmail;
-                localStorage.setItem(storageKey, JSON.stringify(profile));
-                localStorage.removeItem(legacyKey);
+              if (Array.isArray(legacyProfile.savedQuizzes)) {
+                profile.savedQuizzes = profile.savedQuizzes || [];
+                const seenQIds = new Set(profile.savedQuizzes.map(q => q && q.quizId).filter(Boolean));
+                legacyProfile.savedQuizzes.forEach(sq => {
+                  if (sq && sq.quizId && !seenQIds.has(sq.quizId)) {
+                    profile.savedQuizzes.push(sq);
+                    seenQIds.add(sq.quizId);
+                  }
+                });
+              }
+              if (legacyProfile.questionStats && typeof legacyProfile.questionStats === 'object') {
+                profile.questionStats = profile.questionStats || {};
+                Object.keys(legacyProfile.questionStats).forEach(qKey => {
+                  const s = legacyProfile.questionStats[qKey];
+                  if (!s) return;
+                  const ex = profile.questionStats[qKey];
+                  if (!ex) {
+                    profile.questionStats[qKey] = s;
+                  } else {
+                    const takeSrc = (s.lastAttemptAt || 0) > (ex.lastAttemptAt || 0);
+                    profile.questionStats[qKey] = {
+                      ...(takeSrc ? s : ex),
+                      attempts: (ex.attempts || 0) + (s.attempts || 0),
+                      correctCount: (ex.correctCount || 0) + (s.correctCount || 0),
+                      missedCount: (ex.missedCount || 0) + (s.missedCount || 0),
+                      activeError: takeSrc ? s.activeError : ex.activeError
+                    };
+                  }
+                });
               }
             }
-          }
+            if (profile) {
+              profile.email = normEmail;
+              localStorage.setItem(storageKey, JSON.stringify(profile));
+              localStorage.removeItem(legacyKey);
+            }
+          });
         } catch (err) {}
 
         const covEl = document.getElementById('ue-cov-text-' + code);

@@ -7915,9 +7915,15 @@
       profile.email = canonical;
       profile.ueCode = '{{UE_CODE}}';
 
-      // Migrate & merge legacy separate alias profiles into the unified profile
+      // Migrate & merge legacy separate alias profiles & local guest data into the unified profile
+      const keysToMerge = [];
       if (canonical === 'k.burdillat@tbs-education.org') {
-        const legacyKey = 'ut2j_profile_v1_{{UE_CODE}}_edantes610@protonmail.com';
+        keysToMerge.push('ut2j_profile_v1_{{UE_CODE}}_edantes610@protonmail.com');
+      }
+      if (canonical !== 'invite.local') {
+        keysToMerge.push('ut2j_profile_v1_{{UE_CODE}}_invite.local');
+      }
+      keysToMerge.forEach(legacyKey => {
         try {
           const legacyRaw = localStorage.getItem(legacyKey);
           if (legacyRaw) {
@@ -7928,7 +7934,7 @@
             localStorage.removeItem(legacyKey);
           }
         } catch (e) {}
-      }
+      });
 
       return profile;
     }
