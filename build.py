@@ -58,6 +58,7 @@ def build_dark_css():
     surfaces = {
         "bg-white": "#1e293b", "bg-slate-50": "#0f172a", "bg-slate-100": "#1e293b",
         "bg-slate-200": "#334155", "bg-slate-300": "#475569",
+        "bg-white/80": "rgba(15,23,42,.7)", "bg-white/90": "rgba(15,23,42,.75)",
         "bg-white/95": "rgba(30,41,59,.95)",
     }
     for t, c in surfaces.items():
@@ -282,15 +283,15 @@ def build_ue(code):
         p2_label = html_lib.escape(perim_cfg.get("part2_label", "Partie 2 • " + perim_cfg.get("part2_teachers", "")))
         exam_perimeter_html = f"""
       <!-- Official Exam Perimeter Notice -->
-      <div class="card-white rounded-2xl p-4 sm:p-5 shadow-sm border-2 border-amber-300 bg-gradient-to-r from-amber-50/80 via-white to-indigo-50/40 space-y-3">
+      <div class="card-white rounded-2xl p-4 sm:p-5 shadow-sm border-2 border-amber-300 bg-amber-50/40 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-amber-200/80 pb-2.5">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500 text-white shadow-2xs">📌 CONSIGNES OFFICIELLES DE L'ENSEIGNANT</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-600 text-white shadow-2xs">📌 CONSIGNES OFFICIELLES DE L'ENSEIGNANT</span>
             <h2 class="text-xs sm:text-sm font-extrabold text-slate-900">{html_lib.escape(perim_cfg.get("title", ""))}</h2>
           </div>{btn_html}
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-          <div class="p-3 rounded-xl bg-white/90 border border-slate-200 space-y-1.5">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
             <div class="font-extrabold text-indigo-900 flex items-center gap-1.5">
               <span>{p1_icon}</span>
               <span>{p1_label}</span>
@@ -298,7 +299,7 @@ def build_ue(code):
             <p class="text-slate-700 leading-relaxed"><strong class="text-emerald-700">✓ Inclus :</strong> {html_lib.escape(perim_cfg.get("part1_included", ""))}</p>
             <p class="text-slate-600 leading-relaxed"><strong class="text-rose-700">✗ Retiré du programme :</strong> {html_lib.escape(perim_cfg.get("part1_excluded", ""))}</p>
           </div>
-          <div class="p-3 rounded-xl bg-white/90 border border-slate-200 space-y-1.5">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
             <div class="font-extrabold text-indigo-900 flex items-center gap-1.5">
               <span>{p2_icon}</span>
               <span>{p2_label}</span>
