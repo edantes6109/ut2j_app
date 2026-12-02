@@ -7871,6 +7871,17 @@ html.dark [class~="border-blue-300/60"]{border-color:rgba(59,130,246,.4)}
 
     let wasPausedBeforeStopModal = false;
 
+    function isQuizQuestionAnswered(idx) {
+      if (!activeQuiz || !activeQuiz.questions || !activeQuiz.questions[idx]) return false;
+      const q = activeQuiz.questions[idx];
+      if (isQcm(q)) {
+        const sel = activeQuiz.userQcmSelections[idx];
+        return Boolean((sel && sel.size > 0) || activeQuiz.checkedState[idx]);
+      }
+      const txt = (activeQuiz.userOpenAnswers[idx] || '').trim();
+      return Boolean(txt.length > 0 || activeQuiz.scores[idx] !== undefined);
+    }
+
     function openStopQuizModal() {
       if (!activeQuiz) return;
 
@@ -7881,19 +7892,20 @@ html.dark [class~="border-blue-300/60"]{border-color:rgba(59,130,246,.4)}
 
       const total = activeQuiz.questions.length;
       let answered = 0;
-      activeQuiz.questions.forEach((q, idx) => {
-        if (isQcm(q)) {
-          const sel = activeQuiz.userQcmSelections[idx];
-          if ((sel && sel.size > 0) || activeQuiz.checkedState[idx]) answered++;
-        } else {
-          const txt = (activeQuiz.userOpenAnswers[idx] || '').trim();
-          if (txt.length > 0 || activeQuiz.scores[idx] !== undefined) answered++;
-        }
-      });
+      for (let idx = 0; idx < total; idx++) {
+        if (isQuizQuestionAnswered(idx)) answered++;
+      }
 
       const progressEl = document.getElementById('stop-quiz-progress-text');
       if (progressEl) {
         progressEl.textContent = `Progression actuelle : ${answered} / ${total} question${answered > 1 ? 's' : ''} répondue${answered > 1 ? 's' : ''}.`;
+      }
+
+      const keepBtn = document.getElementById('btn-stop-keep-score');
+      if (keepBtn) {
+        keepBtn.disabled = answered === 0;
+        keepBtn.classList.toggle('opacity-50', answered === 0);
+        keepBtn.classList.toggle('cursor-not-allowed', answered === 0);
       }
 
       const modal = document.getElementById('stop-quiz-modal');
@@ -7911,11 +7923,21 @@ html.dark [class~="border-blue-300/60"]{border-color:rgba(59,130,246,.4)}
     }
 
     function confirmStopQuizKeepScore() {
+      if (!activeQuiz) return;
+
+      const answeredIndices = [];
+      for (let idx = 0; idx < activeQuiz.questions.length; idx++) {
+        if (isQuizQuestionAnswered(idx)) answeredIndices.push(idx);
+      }
+
+      if (answeredIndices.length === 0) {
+        alert("Aucune question n'a encore été répondue. Utilisez « Supprimer entièrement le test » pour annuler.");
+        return;
+      }
+
       const modal = document.getElementById('stop-quiz-modal');
       if (modal) modal.classList.add('hidden');
       wasPausedBeforeStopModal = false;
-
-      if (!activeQuiz) return;
 
       if (isQuizPaused && pauseStartTimestamp > 0) {
         const pausedDuration = Date.now() - pauseStartTimestamp;
@@ -7923,6 +7945,40 @@ html.dark [class~="border-blue-300/60"]{border-color:rgba(59,130,246,.4)}
         pauseStartTimestamp = 0;
       }
       isQuizPaused = false;
+
+      // Keep only the answered questions and re-index all per-question state
+      const newQuestions = [];
+      const newQcmSel = {};
+      const newOpenAns = {};
+      const newConf = {};
+      const newChecked = {};
+      const newScores = {};
+      const newBookmarked = new Set();
+
+      answeredIndices.forEach((oldIdx, newIdx) => {
+        newQuestions.push(activeQuiz.questions[oldIdx]);
+        if (activeQuiz.userQcmSelections[oldIdx]) newQcmSel[newIdx] = activeQuiz.userQcmSelections[oldIdx];
+        if (activeQuiz.userOpenAnswers[oldIdx] !== undefined) newOpenAns[newIdx] = activeQuiz.userOpenAnswers[oldIdx];
+        if (activeQuiz.userConfidence && activeQuiz.userConfidence[oldIdx]) newConf[newIdx] = activeQuiz.userConfidence[oldIdx];
+        if (activeQuiz.checkedState[oldIdx] !== undefined) newChecked[newIdx] = activeQuiz.checkedState[oldIdx];
+        if (activeQuiz.scores[oldIdx] !== undefined) newScores[newIdx] = activeQuiz.scores[oldIdx];
+        if (activeQuiz.bookmarked && activeQuiz.bookmarked.has(oldIdx)) newBookmarked.add(newIdx);
+      });
+
+      activeQuiz.questions = newQuestions;
+      activeQuiz.userQcmSelections = newQcmSel;
+      activeQuiz.userOpenAnswers = newOpenAns;
+      activeQuiz.userConfidence = newConf;
+      activeQuiz.checkedState = newChecked;
+      activeQuiz.scores = newScores;
+      activeQuiz.bookmarked = newBookmarked;
+      activeQuiz.currentIndex = 0;
+      activeQuiz.quizId = encodeQuizId('304', activeQuiz.mode, newQuestions);
+
+      const navLabel = document.getElementById('nav-quiz-label');
+      if (navLabel) {
+        navLabel.textContent = activeQuiz.isRetrySession ? `2. Erreurs (${newQuestions.length})` : `2. Quiz (${newQuestions.length})`;
+      }
 
       finishQuiz();
     }
