@@ -826,6 +826,22 @@
                 <span aria-hidden="true">→</span>
               </button>
             </div>
+
+            <!-- Quiz ID Loader & Répertoire Shortcut -->
+            <div class="pt-3 border-t border-slate-200 space-y-2">
+              <label class="block text-xs font-semibold text-slate-600" for="quiz-id-load-input">🆔 Quiz partagé &amp; Répertoire</label>
+              <div class="flex items-center gap-1.5">
+                <input type="text" id="quiz-id-load-input" placeholder="Coller un ID (Q{{UE_CODE}}-...) ou lien" class="flex-1 min-w-0 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-mono text-slate-900 placeholder:text-slate-400">
+                <button type="button" onclick="launchQuizById(document.getElementById('quiz-id-load-input').value)" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition cursor-pointer shrink-0">
+                  Lancer
+                </button>
+              </div>
+              <button type="button" onclick="openRepertoireTab()" class="w-full py-2 px-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>📁</span>
+                <span>Ouvrir mon Répertoire</span>
+                <span id="themes-repertoire-count" class="px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-extrabold">0</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -879,6 +895,9 @@
               <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300 hidden" id="quiz-retry-mode-badge">
                 🎯 Session erreurs
               </span>
+              <button type="button" onclick="copyCurrentQuizId()" id="quiz-id-badge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer" title="Cliquer pour copier l'ID de ce quiz">
+                🆔 —
+              </button>
             </div>
             <div class="text-sm font-bold text-slate-900">
               Question <span id="quiz-current-idx">1</span> sur <span id="quiz-total-count">10</span>
@@ -907,6 +926,14 @@
               <span>⭐</span>
               <span id="btn-quiz-bookmark-text">Marquer</span>
             </button>
+            <button onclick="saveCurrentQuizToRepertoire()" id="btn-quiz-save-repertoire" type="button" class="px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-xs font-semibold text-indigo-800 transition flex items-center gap-1.5 shadow-xs cursor-pointer" title="Sauvegarder ce quiz dans votre Répertoire pour le refaire plus tard">
+              <span>📁</span>
+              <span id="btn-quiz-save-rep-text">Sauver</span>
+            </button>
+            <button onclick="openStopQuizModal()" id="btn-quiz-stop" type="button" class="px-3 py-1.5 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700 transition flex items-center gap-1.5 shadow-xs cursor-pointer" title="Arrêter le test et choisir de conserver ou supprimer le score">
+              <span>⏹️</span>
+              <span>Stop</span>
+            </button>
           </div>
         </div>
 
@@ -928,9 +955,14 @@
           <p class="text-xs text-slate-500 max-w-sm mb-5 leading-relaxed">
             Le chronomètre est suspendu et le sujet est temporairement masqué pour respecter les conditions d'examen.
           </p>
-          <button onclick="togglePauseQuiz()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2">
-            <span>▶️</span> Reprendre l'épreuve
-          </button>
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <button onclick="togglePauseQuiz()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2 cursor-pointer">
+              <span>▶️</span> Reprendre l'épreuve
+            </button>
+            <button onclick="openStopQuizModal()" type="button" class="px-4 py-2.5 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs sm:text-sm shadow-xs transition flex items-center gap-2 cursor-pointer">
+              <span>⏹️</span> Arrêter le test
+            </button>
+          </div>
         </div>
         
         <!-- Question Prompt -->
@@ -1150,6 +1182,24 @@
             <button onclick="restartCurrentQuiz()" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-800 transition flex items-center justify-center gap-2">
               <span>🔄 Recommencer cette série</span>
             </button>
+            <!-- Quiz ID & Répertoire Box -->
+            <div id="res-quiz-id-box" class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-bold text-slate-700">🆔 ID de ce quiz :</span>
+                <code id="res-quiz-id-text" class="px-2 py-0.5 rounded bg-white border border-slate-200 font-mono text-[11px] text-slate-800 truncate max-w-[180px]">—</code>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" onclick="copyCurrentQuizId()" class="py-1.5 px-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-700 transition cursor-pointer">
+                  📋 Copier ID
+                </button>
+                <button type="button" onclick="copyCurrentQuizLink()" class="py-1.5 px-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-700 transition cursor-pointer">
+                  🔗 Lien
+                </button>
+                <button type="button" onclick="saveCurrentQuizToRepertoire()" id="btn-res-save-repertoire" class="py-1.5 px-2 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-[11px] font-bold text-indigo-800 transition cursor-pointer">
+                  📁 Sauver
+                </button>
+              </div>
+            </div>
             <button onclick="navigateTab('themes')" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-800 transition flex items-center justify-center gap-2">
               <span>← Choisir d'autres questions</span>
             </button>
@@ -1994,6 +2044,10 @@
               <span>🕒 Historique des sessions</span>
               <span id="profile-subtab-history-count" class="px-1.5 py-0.5 rounded-full bg-white text-slate-800 text-xs border border-slate-200">0</span>
             </button>
+            <button type="button" onclick="switchProfileSubtab('repertoire')" id="profile-subtab-btn-repertoire" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition flex items-center gap-2 cursor-pointer">
+              <span>📁 Répertoire des quiz</span>
+              <span id="profile-subtab-repertoire-count" class="px-1.5 py-0.5 rounded-full bg-white text-slate-800 text-xs border border-slate-200">0</span>
+            </button>
           </div>
 
           <!-- Filter pills for Error Bank -->
@@ -2010,6 +2064,24 @@
         <!-- SUBTAB 2: TEST HISTORY LOG -->
         <div id="profile-subtab-content-history" class="hidden space-y-3">
           <!-- Dynamically populated session history cards -->
+        </div>
+
+        <!-- SUBTAB 3: SAVED QUIZZES REPERTOIRE -->
+        <div id="profile-subtab-content-repertoire" class="hidden space-y-4">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <input type="text" id="repertoire-add-id-input" placeholder="Coller un ID de quiz partagé (Q{{UE_CODE}}-...) ou un lien..." class="flex-1 min-w-0 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono text-slate-900 placeholder:text-slate-400">
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="saveQuizIdToRepertoireFromInput()" class="px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold transition cursor-pointer">
+                📌 Ajouter au répertoire
+              </button>
+              <button type="button" onclick="launchQuizById(document.getElementById('repertoire-add-id-input').value)" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition cursor-pointer">
+                ▶️ Lancer
+              </button>
+            </div>
+          </div>
+          <div id="profile-repertoire-list" class="space-y-3">
+            <!-- Dynamically populated saved quizzes -->
+          </div>
         </div>
 
       </div>
@@ -2327,6 +2399,75 @@
         <span>💡 Astuce : la question en cours est encadrée en bleu pour repérer immédiatement les énoncés qui la précèdent ou la suivent.</span>
         <button type="button" onclick="closeAnnaleViewerModal()" class="px-4 py-1.5 rounded-xl border border-slate-300 bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 transition cursor-pointer shrink-0">
           Fermer
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- STOP QUIZ CONFIRMATION MODAL                                   -->
+  <!-- ============================================================== -->
+  <div id="stop-quiz-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-5 hidden" role="dialog" aria-modal="true" aria-labelledby="stop-quiz-modal-title" onclick="if(event.target===this) closeStopQuizModal()">
+    <div class="card-white rounded-3xl max-w-md w-full flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+
+      <!-- Modal Header -->
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex items-start justify-between gap-3 bg-gradient-to-r from-rose-50 via-white to-slate-50">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center text-lg font-extrabold shadow-xs shrink-0">
+            ⏹️
+          </div>
+          <div class="min-w-0">
+            <h3 id="stop-quiz-modal-title" class="text-sm sm:text-base font-extrabold text-slate-900">
+              Arrêter le test en cours ?
+            </h3>
+            <p id="stop-quiz-progress-text" class="text-xs text-slate-500 mt-0.5">
+              Progression actuelle : 0 / 0 question répondue.
+            </p>
+          </div>
+        </div>
+        <button type="button" onclick="closeStopQuizModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center transition cursor-pointer shrink-0" title="Continuer le test (Échap)">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 sm:p-5 space-y-3">
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Que souhaitez-vous faire avec cette session ?
+        </p>
+
+        <button type="button" onclick="confirmStopQuizKeepScore()" id="btn-stop-keep-score" class="w-full text-left p-3.5 rounded-2xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/80 transition cursor-pointer group">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-extrabold text-indigo-900 flex items-center gap-2">
+              <span>📊</span>
+              <span>Garder le score (enregistrer les données)</span>
+            </span>
+            <span class="text-indigo-600 font-bold text-xs group-hover:translate-x-0.5 transition-transform">→</span>
+          </div>
+          <p class="text-[11px] text-indigo-800/80 mt-1 leading-relaxed">
+            Calcule votre score actuel, affiche les résultats et enregistre la session dans votre profil et vos statistiques (les questions sans réponse comptent 0 pt).
+          </p>
+        </button>
+
+        <button type="button" onclick="confirmStopQuizDelete()" id="btn-stop-delete-session" class="w-full text-left p-3.5 rounded-2xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100/80 transition cursor-pointer group">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-extrabold text-rose-900 flex items-center gap-2">
+              <span>🗑️</span>
+              <span>Supprimer entièrement le test</span>
+            </span>
+            <span class="text-rose-600 font-bold text-xs group-hover:translate-x-0.5 transition-transform">→</span>
+          </div>
+          <p class="text-[11px] text-rose-800/80 mt-1 leading-relaxed">
+            Annule la session sans rien sauvegarder. Aucun score ni statistique ne sera enregistré.
+          </p>
+        </button>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-3.5 sm:px-5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeStopQuizModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition cursor-pointer">
+          ▶️ Continuer le test
         </button>
       </div>
 
@@ -3697,6 +3838,13 @@
           joinLiveQuizRoom(roomToJoin);
         }, 120);
       }
+      if (window.__incomingQuizId) {
+        const quizToLaunch = window.__incomingQuizId;
+        window.__incomingQuizId = null;
+        setTimeout(() => {
+          if (typeof launchQuizById === 'function') launchQuizById(quizToLaunch);
+        }, 150);
+      }
       if (window.__initialRequestedTab === 'profile') {
         window.__initialRequestedTab = null;
         navigateTab('profile');
@@ -3769,6 +3917,10 @@
         const liveRoomParam = urlParams.get('live');
         if (liveRoomParam) {
           window.__incomingLiveRoomCode = liveRoomParam.trim().toUpperCase();
+        }
+        const quizIdParam = urlParams.get('quiz');
+        if (quizIdParam) {
+          window.__incomingQuizId = quizIdParam.trim();
         }
         const urlEmail = normalizeAuthEmail(urlParams.get('email'));
         const urlPin = normalizeAuthPin(urlParams.get('pin'));
@@ -6302,6 +6454,7 @@
       const initialDurationSec = isExam ? prepared.length * 90 : 0;
 
       activeQuiz = {
+        quizId: encodeQuizId('{{UE_CODE}}', currentQuizSettings.mode, prepared),
         questions: prepared,
         currentIndex: 0,
         userQcmSelections: {},
@@ -6318,6 +6471,7 @@
         accumulatedPausedMs: 0
       };
 
+      updateQuizIdBadgesUI();
       startTimer();
       renderCurrentQuestion();
       renderPalette();
@@ -7189,6 +7343,7 @@
       const elapsedSeconds = Math.max(0, Math.round(effectiveElapsedMs / 1000));
 
       lastResults = {
+        quizId: activeQuiz.quizId || encodeQuizId('{{UE_CODE}}', activeQuiz.mode, activeQuiz.questions),
         earned: totalEarnedPoints,
         max: totalMaxPoints,
         pct,
@@ -7208,6 +7363,82 @@
       recordQuizToMemberProfile(lastResults);
       renderResults();
       navigateTab('results');
+    }
+
+    let wasPausedBeforeStopModal = false;
+
+    function openStopQuizModal() {
+      if (!activeQuiz) return;
+
+      wasPausedBeforeStopModal = isQuizPaused;
+      if (!isQuizPaused) {
+        togglePauseQuiz();
+      }
+
+      const total = activeQuiz.questions.length;
+      let answered = 0;
+      activeQuiz.questions.forEach((q, idx) => {
+        if (isQcm(q)) {
+          const sel = activeQuiz.userQcmSelections[idx];
+          if ((sel && sel.size > 0) || activeQuiz.checkedState[idx]) answered++;
+        } else {
+          const txt = (activeQuiz.userOpenAnswers[idx] || '').trim();
+          if (txt.length > 0 || activeQuiz.scores[idx] !== undefined) answered++;
+        }
+      });
+
+      const progressEl = document.getElementById('stop-quiz-progress-text');
+      if (progressEl) {
+        progressEl.textContent = `Progression actuelle : ${answered} / ${total} question${answered > 1 ? 's' : ''} répondue${answered > 1 ? 's' : ''}.`;
+      }
+
+      const modal = document.getElementById('stop-quiz-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeStopQuizModal() {
+      const modal = document.getElementById('stop-quiz-modal');
+      if (modal) modal.classList.add('hidden');
+
+      if (activeQuiz && !wasPausedBeforeStopModal && isQuizPaused) {
+        togglePauseQuiz();
+      }
+      wasPausedBeforeStopModal = false;
+    }
+
+    function confirmStopQuizKeepScore() {
+      const modal = document.getElementById('stop-quiz-modal');
+      if (modal) modal.classList.add('hidden');
+      wasPausedBeforeStopModal = false;
+
+      if (!activeQuiz) return;
+
+      if (isQuizPaused && pauseStartTimestamp > 0) {
+        const pausedDuration = Date.now() - pauseStartTimestamp;
+        activeQuiz.accumulatedPausedMs = (activeQuiz.accumulatedPausedMs || 0) + pausedDuration;
+        pauseStartTimestamp = 0;
+      }
+      isQuizPaused = false;
+
+      finishQuiz();
+    }
+
+    function confirmStopQuizDelete() {
+      const modal = document.getElementById('stop-quiz-modal');
+      if (modal) modal.classList.add('hidden');
+      wasPausedBeforeStopModal = false;
+
+      stopTimer();
+      isQuizPaused = false;
+      pauseStartTimestamp = 0;
+      updatePauseOverlayUI();
+
+      activeQuiz = null;
+
+      const navLabel = document.getElementById('nav-quiz-label');
+      if (navLabel) navLabel.textContent = '2. Session Quiz';
+
+      navigateTab('themes');
     }
 
     function renderResults() {
@@ -7235,6 +7466,7 @@
       document.getElementById('res-time-spent').textContent = formatDurationText(r.elapsedSeconds);
       document.getElementById('res-correct-count').textContent = `${r.earned} / ${r.max} pts`;
       document.getElementById('res-missed-count').textContent = `${r.missedQuestions.length} épreuve${r.missedQuestions.length > 1 ? 's' : ''}`;
+      updateQuizIdBadgesUI();
 
       // Peer Challenge Comparison Box
       const chalBox = document.getElementById('res-challenge-outcome-box');
@@ -7609,7 +7841,8 @@
         createdAt: Date.now(),
         updatedAt: Date.now(),
         sessions: [],
-        questionStats: {}
+        questionStats: {},
+        savedQuizzes: []
       };
     }
 
@@ -7624,6 +7857,17 @@
           }
         });
         target.sessions.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      }
+      target.savedQuizzes = Array.isArray(target.savedQuizzes) ? target.savedQuizzes : [];
+      if (Array.isArray(source.savedQuizzes)) {
+        const seenQuizIds = new Set(target.savedQuizzes.map(q => q && q.quizId).filter(Boolean));
+        source.savedQuizzes.forEach(sq => {
+          if (sq && sq.quizId && !seenQuizIds.has(sq.quizId)) {
+            target.savedQuizzes.push(sq);
+            seenQuizIds.add(sq.quizId);
+          }
+        });
+        target.savedQuizzes.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
       }
       if (source.questionStats && typeof source.questionStats === 'object') {
         Object.keys(source.questionStats).forEach(qKey => {
@@ -7659,6 +7903,7 @@
           if (parsed && typeof parsed === 'object') {
             parsed.sessions = Array.isArray(parsed.sessions) ? parsed.sessions : [];
             parsed.questionStats = (parsed.questionStats && typeof parsed.questionStats === 'object') ? parsed.questionStats : {};
+            parsed.savedQuizzes = Array.isArray(parsed.savedQuizzes) ? parsed.savedQuizzes : [];
             profile = parsed;
           }
         }
@@ -7835,6 +8080,7 @@
 
       const sessionRecord = {
         id: 'sess_' + now + '_' + Math.random().toString(36).slice(2, 7),
+        quizId: activeQuiz.quizId || encodeQuizId('{{UE_CODE}}', activeQuiz.mode, activeQuiz.questions),
         timestamp: now,
         mode: activeQuiz.isProfileRemediation ? 'remediation' : (activeQuiz.isRetrySession ? 'retry' : (activeQuiz.mode || 'revision')),
         title: summarizeSessionTitle(),
@@ -7857,6 +8103,12 @@
 
     function updateProfileNavBadge(profileOpt) {
       const profile = profileOpt || loadMemberProfile();
+      const repCount = (profile.savedQuizzes || []).length;
+      const themesRepBadge = document.getElementById('themes-repertoire-count');
+      if (themesRepBadge) themesRepBadge.textContent = String(repCount);
+      const profRepBadge = document.getElementById('profile-subtab-repertoire-count');
+      if (profRepBadge) profRepBadge.textContent = String(repCount);
+
       const activeErrors = Object.values(profile.questionStats || {}).filter(s => s && s.activeError).length;
       const badge = document.getElementById('nav-profile-error-badge');
       if (!badge) return;
@@ -8200,6 +8452,7 @@
 
       renderProfileErrorBank(profile, qMap);
       renderProfileSessionHistory(profile);
+      renderProfileRepertoire(profile);
     }
 
     // --------------------------------------------------------------
@@ -8944,377 +9197,6 @@
       renderLiveQuestionOptions();
     }
 
-    function toggleHostPauseLiveQuiz() {
-      if (!liveRoomState || !liveRoomState.isHost || liveRoomState.status !== 'question') return;
-      if (!liveRoomState.isPaused) {
-        liveRoomState.isPaused = true;
-        liveRoomState.pausedAt = Date.now();
-      } else {
-        const pauseDelta = Math.max(0, Date.now() - (liveRoomState.pausedAt || Date.now()));
-        liveRoomState.accumulatedPausedMs = (liveRoomState.accumulatedPausedMs || 0) + pauseDelta;
-        liveRoomState.isPaused = false;
-        liveRoomState.pausedAt = 0;
-      }
-      updateLivePauseUI();
-      broadcastLiveMessage({
-        type: 'ROOM_STATE',
-        roomCode: liveRoomState.roomCode,
-        state: serializeLiveRoomPublicState()
-      });
-    }
-
-    function broadcastLiveMessage(msg) {
-      if (liveBroadcastChan) {
-        try { liveBroadcastChan.postMessage(msg); } catch (e) {}
-      }
-      if (liveRoomState && liveRoomState.isHost) {
-        liveHostConnections.forEach(conn => {
-          try {
-            if (conn && conn.open) conn.send(msg);
-          } catch (e) {}
-        });
-      } else if (liveGuestConn && liveGuestConn.open) {
-        try { liveGuestConn.send(msg); } catch (e) {}
-      }
-    }
-
-    function setupLiveBroadcastChannel(code) {
-      if (typeof BroadcastChannel === 'undefined') return;
-      try {
-        liveBroadcastChan = new BroadcastChannel('ut2j_live_{{UE_CODE}}_' + code);
-        liveBroadcastChan.onmessage = (ev) => {
-          if (ev && ev.data) {
-            handleIncomingLiveMessage(ev.data);
-          }
-        };
-      } catch (e) {}
-    }
-
-    async function createLiveQuizRoom(presetList) {
-      cleanupLiveTransports();
-      const countSel = document.getElementById('live-setup-count');
-      const timerSel = document.getElementById('live-setup-timer');
-      const desiredCount = parseInt(countSel ? countSel.value : '10', 10) || 10;
-      const rawTimer = timerSel ? parseInt(timerSel.value, 10) : 25;
-      const timerSeconds = isNaN(rawTimer) ? 25 : rawTimer;
-
-      const selectedQuestions = pickLiveRoomQuestions(desiredCount, presetList);
-      if (!selectedQuestions || selectedQuestions.length === 0) {
-        alert("Aucune question disponible. Veuillez sélectionner au moins un chapitre ou une annale.");
-        return;
-      }
-
-      const code = String(Math.floor(1000 + Math.random() * 9000));
-      const myId = getMyLivePlayerId();
-      const myName = getMemberShortDisplayName();
-
-      liveRoomState = {
-        isHost: true,
-        roomCode: code,
-        hostId: myId,
-        hostName: myName,
-        timerSeconds: timerSeconds,
-        questions: selectedQuestions,
-        questionKeys: selectedQuestions.map(q => getProfileQuestionKey(q)),
-        status: 'lobby',
-        currentQIndex: 0,
-        questionStartedAt: 0,
-        mySelectedOptions: new Set(),
-        myLockedAnswer: false,
-        myPersonalHistory: [],
-        recordedToProfile: false,
-        players: {
-          [myId]: {
-            id: myId,
-            name: myName,
-            isHost: true,
-            score: 0,
-            correctCount: 0,
-            answeredCurrent: false,
-            lastDelta: 0,
-            lastCorrect: false,
-            lastSelected: []
-          }
-        }
-      };
-
-      setupLiveBroadcastChannel(code);
-      renderLiveLobby();
-      showLiveSubView('lobby');
-
-      const statusEl = document.getElementById('live-connection-status');
-      if (statusEl) statusEl.textContent = '🟢 Salon local & multi-onglets actif • Initialisation du relais P2P...';
-
-      const peerLoaded = await ensurePeerJsLoaded();
-      if (peerLoaded && window.Peer && liveRoomState && liveRoomState.roomCode === code) {
-        try {
-          const peerId = `ut2j-live-{{UE_CODE}}-${code}`;
-          livePeerInstance = new window.Peer(peerId);
-          livePeerInstance.on('open', () => {
-            if (statusEl) statusEl.textContent = '🟢 Salon Live synchronisé (Multi-appareils WebRTC & Multi-onglets prêts)';
-          });
-          livePeerInstance.on('connection', (conn) => {
-            liveHostConnections.push(conn);
-            conn.on('data', (data) => handleIncomingLiveMessage(data, conn));
-            conn.on('open', () => {
-              conn.send({ type: 'ROOM_STATE', state: serializeLiveRoomPublicState() });
-            });
-          });
-          livePeerInstance.on('error', () => {
-            if (statusEl) statusEl.textContent = '🟢 Salon actif (Mode réseau local / multi-onglets)';
-          });
-        } catch (e) {}
-      }
-    }
-
-    function joinLiveQuizRoomFromInput() {
-      const inp = document.getElementById('live-join-code-input');
-      const code = (inp ? inp.value : '').trim().toUpperCase();
-      if (!code || code.length < 3) {
-        alert("Veuillez saisir le code du salon (ex: 4829).");
-        return;
-      }
-      joinLiveQuizRoom(code);
-    }
-
-    async function joinLiveQuizRoom(code) {
-      cleanupLiveTransports();
-      const cleanCode = String(code).trim().toUpperCase();
-      const myId = getMyLivePlayerId();
-      const myName = getMemberShortDisplayName();
-
-      liveRoomState = {
-        isHost: false,
-        roomCode: cleanCode,
-        hostId: null,
-        hostName: 'Hôte',
-        timerSeconds: 25,
-        questions: [],
-        questionKeys: [],
-        status: 'lobby',
-        currentQIndex: 0,
-        questionStartedAt: 0,
-        mySelectedOptions: new Set(),
-        myLockedAnswer: false,
-        myPersonalHistory: [],
-        recordedToProfile: false,
-        players: {
-          [myId]: {
-            id: myId,
-            name: myName,
-            isHost: false,
-            score: 0,
-            correctCount: 0,
-            answeredCurrent: false,
-            lastDelta: 0,
-            lastCorrect: false,
-            lastSelected: []
-          }
-        }
-      };
-
-      setupLiveBroadcastChannel(cleanCode);
-      renderLiveLobby();
-      showLiveSubView('lobby');
-
-      const statusEl = document.getElementById('live-connection-status');
-      if (statusEl) statusEl.textContent = `🔄 Connexion au salon #${cleanCode} en cours...`;
-
-      // Broadcast join over local BroadcastChannel immediately
-      broadcastLiveMessage({
-        type: 'PLAYER_JOIN',
-        roomCode: cleanCode,
-        player: { id: myId, name: myName }
-      });
-
-      // Also connect via PeerJS for cross-device WebRTC
-      const peerLoaded = await ensurePeerJsLoaded();
-      if (peerLoaded && window.Peer && liveRoomState && liveRoomState.roomCode === cleanCode) {
-        try {
-          livePeerInstance = new window.Peer();
-          livePeerInstance.on('open', () => {
-            const hostPeerId = `ut2j-live-{{UE_CODE}}-${cleanCode}`;
-            const conn = livePeerInstance.connect(hostPeerId, { reliable: true });
-            liveGuestConn = conn;
-            conn.on('open', () => {
-              if (statusEl) statusEl.textContent = `🟢 Connecté en direct au salon #${cleanCode}`;
-              conn.send({
-                type: 'PLAYER_JOIN',
-                roomCode: cleanCode,
-                player: { id: myId, name: myName }
-              });
-            });
-            conn.on('data', (data) => handleIncomingLiveMessage(data));
-          });
-        } catch (e) {}
-      }
-    }
-
-    function handleIncomingLiveMessage(msg, sourceConn) {
-      if (!msg || !liveRoomState) return;
-      if (msg.roomCode && msg.roomCode !== liveRoomState.roomCode) return;
-
-      if (liveRoomState.isHost) {
-        if (msg.type === 'PLAYER_JOIN' && msg.player) {
-          const p = msg.player;
-          if (!liveRoomState.players[p.id]) {
-            liveRoomState.players[p.id] = {
-              id: p.id,
-              name: p.name || 'Participant',
-              isHost: false,
-              score: 0,
-              correctCount: 0,
-              answeredCurrent: false,
-              lastDelta: 0,
-              lastCorrect: false,
-              lastSelected: []
-            };
-          } else {
-            liveRoomState.players[p.id].name = p.name || liveRoomState.players[p.id].name;
-          }
-          renderLiveLobby();
-          const stateMsg = {
-            type: 'ROOM_STATE',
-            roomCode: liveRoomState.roomCode,
-            state: serializeLiveRoomPublicState()
-          };
-          broadcastLiveMessage(stateMsg);
-          if (sourceConn && sourceConn.open) {
-            try { sourceConn.send(stateMsg); } catch (e) {}
-          }
-        } else if (msg.type === 'PLAYER_ANSWER' && msg.playerId) {
-          if (liveRoomState.status !== 'question') return;
-          const player = liveRoomState.players[msg.playerId];
-          if (!player || player.answeredCurrent) return;
-          player.answeredCurrent = true;
-          player.lastDelta = msg.delta || 0;
-          player.lastCorrect = Boolean(msg.isCorrect);
-          player.lastSelected = Array.isArray(msg.selected) ? msg.selected : [];
-          player.score = (player.score || 0) + player.lastDelta;
-          if (player.lastCorrect) {
-            player.correctCount = (player.correctCount || 0) + 1;
-          }
-          updateLiveAnsweredCounterUI();
-          broadcastLiveMessage({
-            type: 'ROOM_STATE',
-            roomCode: liveRoomState.roomCode,
-            state: serializeLiveRoomPublicState()
-          });
-          checkIfAllLivePlayersAnswered();
-        }
-      } else {
-        // Guest handling
-        if (msg.type === 'ROOM_STATE' && msg.state) {
-          applyIncomingLiveStateOnGuest(msg.state);
-        }
-      }
-    }
-
-    function applyIncomingLiveStateOnGuest(state) {
-      if (!liveRoomState || liveRoomState.isHost) return;
-      const prevStatus = liveRoomState.status;
-      const prevQIndex = liveRoomState.currentQIndex;
-
-      liveRoomState.hostId = state.hostId;
-      liveRoomState.hostName = state.hostName;
-      liveRoomState.timerSeconds = typeof state.timerSeconds === 'number' ? state.timerSeconds : 25;
-      liveRoomState.players = state.players || liveRoomState.players;
-
-      if (Array.isArray(state.questionKeys) && state.questionKeys.length > 0 && liveRoomState.questions.length === 0) {
-        const qMap = buildQuestionLookupMap();
-        liveRoomState.questionKeys = state.questionKeys;
-        liveRoomState.questions = state.questionKeys.map(k => qMap.get(k)).filter(Boolean);
-      }
-
-      const statusEl = document.getElementById('live-connection-status');
-      if (statusEl) statusEl.textContent = `🟢 Connecté au salon de ${liveRoomState.hostName}`;
-
-      liveRoomState.status = state.status;
-      liveRoomState.currentQIndex = state.currentQIndex || 0;
-      liveRoomState.questionStartedAt = state.questionStartedAt || Date.now();
-      liveRoomState.isPaused = Boolean(state.isPaused);
-      liveRoomState.pausedAt = state.pausedAt || 0;
-      liveRoomState.accumulatedPausedMs = state.accumulatedPausedMs || 0;
-
-      if (state.status === 'lobby') {
-        renderLiveLobby();
-        showLiveSubView('lobby');
-      } else if (state.status === 'question') {
-        if (prevStatus !== 'question' || prevQIndex !== liveRoomState.currentQIndex) {
-          startLiveQuestionRound(liveRoomState.currentQIndex, false);
-        } else {
-          updateLiveAnsweredCounterUI();
-          updateLivePauseUI();
-        }
-      } else if (state.status === 'reveal') {
-        if (prevStatus !== 'reveal') {
-          renderLiveRevealView();
-        }
-      } else if (state.status === 'podium') {
-        if (prevStatus !== 'podium') {
-          renderLivePodiumView();
-        }
-      }
-    }
-
-    function renderLiveLobby() {
-      if (!liveRoomState) return;
-      const pill = document.getElementById('live-room-code-pill');
-      if (pill) {
-        pill.textContent = `CODE : ${liveRoomState.roomCode}`;
-        pill.classList.remove('hidden');
-      }
-      const codeDisp = document.getElementById('live-lobby-code-display');
-      if (codeDisp) codeDisp.textContent = liveRoomState.roomCode;
-
-      const qCount = (liveRoomState.questionKeys && liveRoomState.questionKeys.length) || (liveRoomState.questions && liveRoomState.questions.length) || 10;
-      const metaDisp = document.getElementById('live-lobby-meta-display');
-      const timerLabel = (liveRoomState.timerSeconds && liveRoomState.timerSeconds > 0)
-        ? `${liveRoomState.timerSeconds}s / question`
-        : 'Temps illimité';
-      if (metaDisp) metaDisp.textContent = `• ${qCount} QCM • ${timerLabel}`;
-
-      const playersList = Object.values(liveRoomState.players || {});
-      const countEl = document.getElementById('live-lobby-player-count');
-      if (countEl) countEl.textContent = String(playersList.length);
-
-      const grid = document.getElementById('live-lobby-players-grid');
-      if (grid) {
-        const myId = getMyLivePlayerId();
-        grid.innerHTML = playersList.map(p => {
-          const isMe = p.id === myId;
-          return `
-            <div class="p-3 rounded-xl bg-white border ${isMe ? 'border-indigo-400 ring-1 ring-indigo-200' : 'border-slate-200'} flex items-center justify-between gap-2 shadow-2xs">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-8 h-8 rounded-lg ${p.isHost ? 'bg-rose-100 text-rose-700' : 'bg-indigo-100 text-indigo-700'} font-extrabold text-xs flex items-center justify-center shrink-0">
-                  ${p.isHost ? '👑' : '🎓'}
-                </div>
-                <div class="truncate">
-                  <div class="text-xs font-extrabold text-slate-900 truncate">
-                    ${escapeHtml(p.name)}${isMe ? ' (Vous)' : ''}
-                  </div>
-                  <div class="text-[11px] text-slate-500">
-                    ${p.isHost ? 'Hôte du salon' : 'Prêt(e)'}
-                  </div>
-                </div>
-              </div>
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
-            </div>
-          `;
-        }).join('');
-      }
-
-      const startBtn = document.getElementById('live-btn-host-start');
-      const waitMsg = document.getElementById('live-guest-waiting-msg');
-      if (liveRoomState.isHost) {
-        if (startBtn) startBtn.classList.remove('hidden');
-        if (waitMsg) waitMsg.classList.add('hidden');
-      } else {
-        if (startBtn) startBtn.classList.add('hidden');
-        if (waitMsg) waitMsg.classList.remove('hidden');
-      }
-    }
-
     function copyLiveRoomShareLink() {
       if (!liveRoomState) return;
       const baseUrl = window.location.origin + window.location.pathname;
@@ -9804,23 +9686,28 @@
       currentProfileSubtab = subtab;
       const errContainer = document.getElementById('profile-subtab-content-errors');
       const histContainer = document.getElementById('profile-subtab-content-history');
+      const repContainer = document.getElementById('profile-subtab-content-repertoire');
       const filterBar = document.getElementById('profile-error-filter-bar');
       const btnErr = document.getElementById('profile-subtab-btn-errors');
       const btnHist = document.getElementById('profile-subtab-btn-history');
+      const btnRep = document.getElementById('profile-subtab-btn-repertoire');
 
-      if (subtab === 'errors') {
-        if (errContainer) errContainer.classList.remove('hidden');
-        if (histContainer) histContainer.classList.add('hidden');
-        if (filterBar) filterBar.classList.remove('hidden');
-        if (btnErr) btnErr.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-rose-600 text-white transition flex items-center gap-2 cursor-pointer shadow-2xs';
-        if (btnHist) btnHist.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition flex items-center gap-2 cursor-pointer';
-      } else {
-        if (errContainer) errContainer.classList.add('hidden');
-        if (histContainer) histContainer.classList.remove('hidden');
-        if (filterBar) filterBar.classList.add('hidden');
-        if (btnHist) btnHist.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white transition flex items-center gap-2 cursor-pointer shadow-2xs';
-        if (btnErr) btnErr.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition flex items-center gap-2 cursor-pointer';
-      }
+      const inactiveCls = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition flex items-center gap-2 cursor-pointer';
+
+      if (errContainer) errContainer.classList.toggle('hidden', subtab !== 'errors');
+      if (histContainer) histContainer.classList.toggle('hidden', subtab !== 'history');
+      if (repContainer) repContainer.classList.toggle('hidden', subtab !== 'repertoire');
+      if (filterBar) filterBar.classList.toggle('hidden', subtab !== 'errors');
+
+      if (btnErr) btnErr.className = subtab === 'errors'
+        ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-rose-600 text-white transition flex items-center gap-2 cursor-pointer shadow-2xs'
+        : inactiveCls;
+      if (btnHist) btnHist.className = subtab === 'history'
+        ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white transition flex items-center gap-2 cursor-pointer shadow-2xs'
+        : inactiveCls;
+      if (btnRep) btnRep.className = subtab === 'repertoire'
+        ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white transition flex items-center gap-2 cursor-pointer shadow-2xs'
+        : inactiveCls;
     }
 
     function filterProfileErrors(filterKey) {
@@ -10110,11 +9997,17 @@
               ${sess.questionCount || 0} question${(sess.questionCount || 0) > 1 ? 's' : ''} • Durée : ${formatDurationText(sess.elapsedSeconds || 0)} • ${sess.missedCount || 0} erreur${(sess.missedCount || 0) > 1 ? 's' : ''}
             </p>
           </div>
-          <div class="flex items-center gap-3 self-end sm:self-center shrink-0">
+          <div class="flex items-center gap-2 sm:gap-3 self-end sm:self-center shrink-0 flex-wrap justify-end">
             <div class="text-right">
               <div class="text-sm font-extrabold ${scoreColor}">${sess.earned} / ${sess.max} pts (${sess.pct}%)</div>
               <div class="text-xs text-slate-500">${statusSub}</div>
             </div>
+            <button type="button" onclick="retakeHistoricalSession('${sess.id}')" class="px-2.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold transition cursor-pointer shadow-2xs" title="Refaire exactement ce quiz">
+              🔄 Refaire
+            </button>
+            <button type="button" onclick="saveSessionToRepertoire('${sess.id}')" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition cursor-pointer shadow-2xs" title="Sauvegarder ce quiz dans votre Répertoire">
+              📁
+            </button>
             <button type="button" onclick="reviewHistoricalSession('${sess.id}')" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-bold transition cursor-pointer shadow-2xs">
               🔍 Revoir
             </button>
@@ -10168,6 +10061,7 @@
       });
 
       lastResults = {
+        quizId: sess.quizId || encodeQuizId('{{UE_CODE}}', sess.mode, allSessionQuestions.map(i => i.question)),
         earned: sess.earned,
         max: sess.max,
         pct: sess.pct,
@@ -10183,6 +10077,415 @@
         badge.textContent = `🔍 Archive du ${formatRelativeSessionDate(sess.timestamp)} (${sess.title})`;
       }
       navigateTab('results');
+    }
+
+    // --------------------------------------------------------------
+    // QUIZ ID ENCODING, SHARING & SAVED QUIZZES REPERTOIRE
+    // --------------------------------------------------------------
+    function encodeQuizId(ueCode, mode, questions) {
+      if (!questions || questions.length === 0) return '';
+      const m = mode === 'exam' ? 'e' : 'r';
+      const keys = questions.map(q => (isQcm(q) ? 'q' : 'o') + String(q.id));
+      const payload = `${m}|${keys.join(',')}`;
+      try {
+        const b64 = btoa(unescape(encodeURIComponent(payload)))
+          .replace(/\+/g, '-')
+          .replace(/\//g, '_')
+          .replace(/=+$/, '');
+        return `Q${ueCode}-${b64}`;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function extractQuizIdFromInput(rawInput) {
+      let val = String(rawInput || '').trim();
+      if (!val) return '';
+      if (val.includes('quiz=')) {
+        try {
+          const url = new URL(val, window.location.href);
+          const q = url.searchParams.get('quiz');
+          if (q) val = q.trim();
+        } catch (e) {
+          const m = val.match(/[?&]quiz=([^&#]+)/);
+          if (m && m[1]) val = decodeURIComponent(m[1]).trim();
+        }
+      }
+      return val;
+    }
+
+    function decodeQuizId(rawInput) {
+      const cleaned = extractQuizIdFromInput(rawInput);
+      const match = cleaned.match(/^Q([A-Za-z0-9]+)-([A-Za-z0-9_-]+)$/);
+      if (!match) return null;
+      const ueCode = match[1];
+      let b64 = match[2].replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      try {
+        const payload = decodeURIComponent(escape(atob(b64)));
+        const parts = payload.split('|');
+        if (parts.length !== 2) return null;
+        const mode = parts[0] === 'e' ? 'exam' : 'revision';
+        const rawKeys = parts[1].split(',').filter(Boolean);
+        const qKeys = rawKeys.map(k => {
+          if (k.startsWith('q')) return 'qcm_' + k.slice(1);
+          if (k.startsWith('o')) return 'open_' + k.slice(1);
+          return k;
+        });
+        if (qKeys.length === 0) return null;
+        return { ueCode, mode, qKeys, quizId: cleaned };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getActiveOrResultQuizId() {
+      if (activeQuiz && activeQuiz.quizId) return activeQuiz.quizId;
+      if (lastResults && lastResults.quizId) return lastResults.quizId;
+      if (activeQuiz && activeQuiz.questions && activeQuiz.questions.length > 0) {
+        return encodeQuizId('{{UE_CODE}}', activeQuiz.mode, activeQuiz.questions);
+      }
+      return '';
+    }
+
+    function updateQuizIdBadgesUI() {
+      const quizId = getActiveOrResultQuizId();
+      const quizBadge = document.getElementById('quiz-id-badge');
+      if (quizBadge) {
+        if (quizId) {
+          const shortId = quizId.length > 22 ? quizId.slice(0, 18) + '…' : quizId;
+          quizBadge.textContent = `🆔 ${shortId}`;
+          quizBadge.title = `ID du quiz : ${quizId} (cliquer pour copier)`;
+          quizBadge.classList.remove('hidden');
+        } else {
+          quizBadge.classList.add('hidden');
+        }
+      }
+      const resIdText = document.getElementById('res-quiz-id-text');
+      if (resIdText) {
+        resIdText.textContent = quizId || '—';
+        resIdText.title = quizId || '';
+      }
+
+      const profile = loadMemberProfile();
+      const isSaved = quizId && (profile.savedQuizzes || []).some(sq => sq && sq.quizId === quizId);
+      const saveBtnText = document.getElementById('btn-quiz-save-rep-text');
+      if (saveBtnText) saveBtnText.textContent = isSaved ? 'Sauvé ✓' : 'Sauver';
+      const resSaveBtn = document.getElementById('btn-res-save-repertoire');
+      if (resSaveBtn) resSaveBtn.textContent = isSaved ? '✓ Sauvé' : '📁 Sauver';
+    }
+
+    function copyTextToClipboard(text, feedbackMsg) {
+      if (!text) return;
+      const done = () => {
+        if (feedbackMsg) {
+          const toast = document.createElement('div');
+          toast.className = 'fixed bottom-5 right-5 z-[100] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg';
+          toast.textContent = feedbackMsg;
+          document.body.appendChild(toast);
+          setTimeout(() => toast.remove(), 2200);
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+          prompt('Copiez ce texte :', text);
+        });
+      } else {
+        prompt('Copiez ce texte :', text);
+      }
+    }
+
+    function buildQuizShareUrl(quizId) {
+      const url = new URL(window.location.href);
+      url.search = '';
+      url.hash = '';
+      url.searchParams.set('quiz', quizId);
+      return url.toString();
+    }
+
+    function copyCurrentQuizId() {
+      const quizId = getActiveOrResultQuizId();
+      if (!quizId) return;
+      copyTextToClipboard(quizId, `🆔 ID copié : ${quizId.slice(0, 20)}${quizId.length > 20 ? '…' : ''}`);
+    }
+
+    function copyCurrentQuizLink() {
+      const quizId = getActiveOrResultQuizId();
+      if (!quizId) return;
+      copyTextToClipboard(buildQuizShareUrl(quizId), '🔗 Lien de partage du quiz copié !');
+    }
+
+    function resolveQuestionsForQuizKeys(qKeys, extraSnapshots) {
+      const qMap = buildQuestionLookupMap();
+      const profile = loadMemberProfile();
+      const resolved = [];
+      let missingCount = 0;
+
+      (qKeys || []).forEach(qKey => {
+        let q = qMap.get(qKey);
+        if (!q && extraSnapshots && extraSnapshots[qKey]) q = extraSnapshots[qKey];
+        if (!q && profile.questionStats && profile.questionStats[qKey] && profile.questionStats[qKey].questionSnapshot) {
+          q = profile.questionStats[qKey].questionSnapshot;
+        }
+        if (q) {
+          resolved.push(q);
+        } else {
+          missingCount++;
+        }
+      });
+
+      return { resolved, missingCount };
+    }
+
+    function launchQuizById(rawInput, extraSnapshots = null) {
+      const decoded = decodeQuizId(rawInput);
+      if (!decoded) {
+        alert("ID de quiz invalide. Format attendu : Q{{UE_CODE}}-...");
+        return;
+      }
+      if (decoded.ueCode !== '{{UE_CODE}}') {
+        alert(`Ce quiz appartient à l'UE ${decoded.ueCode} (vous êtes actuellement sur l'UE {{UE_CODE}}). Ouvrez l'UE ${decoded.ueCode} pour le lancer.`);
+        return;
+      }
+
+      const { resolved, missingCount } = resolveQuestionsForQuizKeys(decoded.qKeys, extraSnapshots);
+      if (resolved.length === 0) {
+        alert("Aucune question de ce quiz n'a été trouvée dans cette UE.");
+        return;
+      }
+
+      currentQuizSettings.mode = decoded.mode;
+      const modeRadio = document.querySelector(`input[name="quiz_mode"][value="${decoded.mode}"]`);
+      if (modeRadio) {
+        modeRadio.checked = true;
+        if (typeof updateModeUI === 'function') updateModeUI();
+      }
+
+      const prevShuffle = currentQuizSettings.shuffleQ;
+      const shuffleEl = document.getElementById('opt-shuffle-q');
+      const prevChecked = shuffleEl ? shuffleEl.checked : false;
+      if (shuffleEl) shuffleEl.checked = false;
+      currentQuizSettings.shuffleQ = false;
+
+      startQuiz(resolved, false);
+
+      if (shuffleEl) shuffleEl.checked = prevChecked;
+      currentQuizSettings.shuffleQ = prevShuffle;
+
+      if (activeQuiz) {
+        activeQuiz.quizId = decoded.quizId;
+        updateQuizIdBadgesUI();
+      }
+
+      if (missingCount > 0) {
+        alert(`Note : ${missingCount} question(s) IA personnelle(s) de ce quiz n'existent pas sur cet appareil et ont été ignorées.`);
+      }
+    }
+
+    function saveQuizEntryToRepertoire(quizId, defaultTitle, mode, questions) {
+      if (!quizId) return;
+      const profile = loadMemberProfile();
+      profile.savedQuizzes = Array.isArray(profile.savedQuizzes) ? profile.savedQuizzes : [];
+
+      const existing = profile.savedQuizzes.find(sq => sq && sq.quizId === quizId);
+      if (existing) {
+        const newTitle = prompt('Ce quiz est déjà dans votre Répertoire. Renommer ?', existing.title || defaultTitle || 'Quiz sauvegardé');
+        if (newTitle === null) return;
+        existing.title = newTitle.trim() || existing.title;
+        saveMemberProfile(profile);
+        updateQuizIdBadgesUI();
+        renderProfileRepertoire(profile);
+        return;
+      }
+
+      const titleInput = prompt('Nom du quiz dans votre Répertoire :', defaultTitle || 'Quiz sauvegardé');
+      if (titleInput === null) return;
+
+      const aiSnapshots = {};
+      (questions || []).forEach(q => {
+        if (q && q.isAiGenerated) {
+          aiSnapshots[getProfileQuestionKey(q)] = {
+            id: q.id,
+            type: q.type,
+            theme: q.theme,
+            document: q.document,
+            question: q.question,
+            options: q.rawOptions || q.options || [],
+            correct: q.rawCorrect || q.correct || [],
+            explanation: q.explanation || '',
+            points: q.points || 5,
+            guidelines: q.guidelines || [],
+            model_answer: q.model_answer || '',
+            isAiGenerated: true
+          };
+        }
+      });
+
+      const decoded = decodeQuizId(quizId);
+      profile.savedQuizzes.unshift({
+        quizId,
+        title: titleInput.trim() || defaultTitle || 'Quiz sauvegardé',
+        mode: mode || (decoded && decoded.mode) || 'revision',
+        questionCount: (questions && questions.length) || (decoded && decoded.qKeys.length) || 0,
+        savedAt: Date.now(),
+        aiSnapshots
+      });
+
+      saveMemberProfile(profile);
+      updateQuizIdBadgesUI();
+      renderProfileRepertoire(profile);
+      copyTextToClipboard('', '');
+      const toast = document.createElement('div');
+      toast.className = 'fixed bottom-5 right-5 z-[100] px-4 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold shadow-lg';
+      toast.textContent = '📁 Quiz ajouté à votre Répertoire !';
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 2200);
+    }
+
+    function saveCurrentQuizToRepertoire() {
+      const quizId = getActiveOrResultQuizId();
+      if (!quizId) return;
+      const questions = (activeQuiz && activeQuiz.questions)
+        || (lastResults && lastResults.allSessionQuestions && lastResults.allSessionQuestions.map(i => i.question))
+        || [];
+      const mode = (activeQuiz && activeQuiz.mode) || currentQuizSettings.mode || 'revision';
+      const title = summarizeSessionTitle();
+      saveQuizEntryToRepertoire(quizId, title, mode, questions);
+    }
+
+    function saveSessionToRepertoire(sessionId) {
+      const profile = loadMemberProfile();
+      const sess = (profile.sessions || []).find(s => s.id === sessionId);
+      if (!sess) return;
+      const qMap = buildQuestionLookupMap();
+      const questions = (sess.items || []).map(it => qMap.get(it.qKey) || (profile.questionStats[it.qKey] && profile.questionStats[it.qKey].questionSnapshot)).filter(Boolean);
+      const quizId = sess.quizId || encodeQuizId('{{UE_CODE}}', sess.mode, questions);
+      if (!quizId) {
+        alert("Impossible de générer un ID pour cette session archivée.");
+        return;
+      }
+      saveQuizEntryToRepertoire(quizId, sess.title || 'Session sauvegardée', sess.mode, questions);
+    }
+
+    function saveQuizIdToRepertoireFromInput() {
+      const input = document.getElementById('repertoire-add-id-input');
+      const raw = input ? input.value : '';
+      const decoded = decodeQuizId(raw);
+      if (!decoded) {
+        alert("ID de quiz invalide. Format attendu : Q{{UE_CODE}}-...");
+        return;
+      }
+      if (decoded.ueCode !== '{{UE_CODE}}') {
+        alert(`Ce quiz appartient à l'UE ${decoded.ueCode} (vous êtes actuellement sur l'UE {{UE_CODE}}).`);
+        return;
+      }
+      const { resolved } = resolveQuestionsForQuizKeys(decoded.qKeys);
+      saveQuizEntryToRepertoire(decoded.quizId, `Quiz importé (${decoded.qKeys.length} questions)`, decoded.mode, resolved);
+      if (input) input.value = '';
+    }
+
+    function deleteFromRepertoire(quizId) {
+      const profile = loadMemberProfile();
+      profile.savedQuizzes = (profile.savedQuizzes || []).filter(sq => sq && sq.quizId !== quizId);
+      saveMemberProfile(profile);
+      updateQuizIdBadgesUI();
+      renderProfileRepertoire(profile);
+    }
+
+    function launchRepertoireQuiz(quizId) {
+      const profile = loadMemberProfile();
+      const entry = (profile.savedQuizzes || []).find(sq => sq && sq.quizId === quizId);
+      launchQuizById(quizId, entry ? entry.aiSnapshots : null);
+    }
+
+    function retakeHistoricalSession(sessionId) {
+      const profile = loadMemberProfile();
+      const sess = (profile.sessions || []).find(s => s.id === sessionId);
+      if (!sess) return;
+      if (sess.quizId) {
+        launchQuizById(sess.quizId);
+        return;
+      }
+      const qMap = buildQuestionLookupMap();
+      const questions = (sess.items || []).map(it => qMap.get(it.qKey) || (profile.questionStats[it.qKey] && profile.questionStats[it.qKey].questionSnapshot)).filter(Boolean);
+      if (questions.length === 0) {
+        alert("Les questions de cette session ne sont plus disponibles.");
+        return;
+      }
+      startQuiz(questions, false);
+    }
+
+    function openRepertoireTab() {
+      navigateTab('profile');
+      switchProfileSubtab('repertoire');
+      const repEl = document.getElementById('profile-subtab-btn-repertoire');
+      if (repEl) {
+        setTimeout(() => repEl.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+      }
+    }
+
+    function renderProfileRepertoire(profileOpt) {
+      const profile = profileOpt || loadMemberProfile();
+      const container = document.getElementById('profile-repertoire-list');
+      if (!container) return;
+
+      const list = profile.savedQuizzes || [];
+      container.innerHTML = '';
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="p-8 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-2">
+            <div class="text-2xl">📁</div>
+            <h4 class="text-sm font-bold text-slate-900">Votre Répertoire est vide</h4>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">
+              Sauvegardez n'importe quel quiz pendant une session, depuis vos résultats ou depuis l'historique pour pouvoir le refaire ou le partager facilement via son ID.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      list.forEach(sq => {
+        if (!sq || !sq.quizId) return;
+        const modeBadge = sq.mode === 'exam'
+          ? '<span class="px-2 py-0.5 rounded text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">⏱️ Mode Examen</span>'
+          : '<span class="px-2 py-0.5 rounded text-xs font-bold bg-purple-100 text-purple-800 border border-purple-200">🧠 Mode Révision</span>';
+
+        const shortId = sq.quizId.length > 26 ? sq.quizId.slice(0, 22) + '…' : sq.quizId;
+        const row = document.createElement('div');
+        row.className = 'p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="space-y-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              ${modeBadge}
+              <span class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHtml(sq.title || 'Quiz sauvegardé')}</span>
+              <span class="text-xs text-slate-500">• ${formatRelativeSessionDate(sq.savedAt)}</span>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap text-xs text-slate-600">
+              <span>${sq.questionCount || 0} question${(sq.questionCount || 0) > 1 ? 's' : ''}</span>
+              <span>•</span>
+              <button type="button" onclick="copyTextToClipboard('${escapeHtml(sq.quizId)}', '🆔 ID copié !')" class="px-2 py-0.5 rounded bg-white border border-slate-300 hover:bg-slate-100 font-mono text-[11px] text-slate-700 cursor-pointer" title="Cliquer pour copier l'ID complet">
+                🆔 ${escapeHtml(shortId)}
+              </button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 self-end sm:self-center shrink-0 flex-wrap">
+            <button type="button" onclick="launchRepertoireQuiz('${escapeHtml(sq.quizId)}')" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition cursor-pointer shadow-2xs">
+              ▶️ Refaire
+            </button>
+            <button type="button" onclick="copyTextToClipboard('${escapeHtml(sq.quizId)}', '🆔 ID copié !')" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition cursor-pointer shadow-2xs" title="Copier l'ID du quiz">
+              📋 ID
+            </button>
+            <button type="button" onclick="copyTextToClipboard(buildQuizShareUrl('${escapeHtml(sq.quizId)}'), '🔗 Lien copié !')" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition cursor-pointer shadow-2xs" title="Copier le lien de partage">
+              🔗 Lien
+            </button>
+            <button type="button" onclick="deleteFromRepertoire('${escapeHtml(sq.quizId)}')" class="px-2.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition cursor-pointer shadow-2xs" title="Supprimer du répertoire">
+              🗑️
+            </button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
     }
 
     function exportMemberProfileJson() {
@@ -11281,6 +11584,11 @@ Réponds STRICTEMENT par un tableau JSON valide respectant cette structure exact
         const annexesModal = document.getElementById('annexes-modal');
         if (e.key === 'Escape' && annexesModal && !annexesModal.classList.contains('hidden')) {
           closeAnnexesModal();
+          return;
+        }
+        const stopModal = document.getElementById('stop-quiz-modal');
+        if (e.key === 'Escape' && stopModal && !stopModal.classList.contains('hidden')) {
+          closeStopQuizModal();
           return;
         }
         if (e.key === 'Escape' && aiModal && !aiModal.classList.contains('hidden')) {
