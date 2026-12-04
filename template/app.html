@@ -800,6 +800,21 @@
                 </span>
                 <input type="checkbox" id="opt-include-ai" checked onchange="toggleIncludeAiQuestions(this.checked)" class="rounded border-slate-300 text-purple-600 h-4 w-4 focus:ring-purple-500 cursor-pointer">
               </label>
+              <label id="opt-exam-perimeter-label" class="hidden flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-amber-50/70 border border-amber-200 hover:bg-amber-100/60 text-xs cursor-pointer text-slate-800 font-medium transition" title="Sélectionne automatiquement uniquement les chapitres inclus dans le périmètre officiel du partiel">
+                <span class="flex items-center gap-1.5 font-bold text-amber-900 min-w-0">
+                  <span aria-hidden="true">🎯</span>
+                  <span class="truncate">Périmètre du partiel</span>
+                </span>
+                <input type="checkbox" id="opt-exam-perimeter" checked onchange="toggleExamPerimeterOption(this.checked)" class="rounded border-slate-300 text-amber-600 h-4 w-4 focus:ring-amber-500 cursor-pointer">
+              </label>
+              <label id="opt-probable-partiels-label" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-rose-50/70 border border-rose-200 hover:bg-rose-100/60 text-xs cursor-pointer text-slate-800 font-medium transition" title="Filtre uniquement les questions récurrentes (tombées sur plusieurs sessions d'examen) les plus susceptibles de retomber aux partiels">
+                <span class="flex items-center gap-1.5 font-bold text-rose-900 min-w-0">
+                  <span aria-hidden="true">🔥</span>
+                  <span class="truncate">Questions probables</span>
+                  <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200" id="opt-probable-count-badge">0</span>
+                </span>
+                <input type="checkbox" id="opt-probable-partiels" onchange="toggleProbablePartiels(this.checked)" class="rounded border-slate-300 text-rose-600 h-4 w-4 focus:ring-rose-500 cursor-pointer">
+              </label>
             </div>
 
             <!-- Selected Summary Box (the launch button lives in the fixed bottom bar) -->
@@ -4371,6 +4386,29 @@
       // Initialize sources
       const allUniqueSources = new Set([...OFFICIAL_DOCUMENTS.map(d => d.name), "Questions Générées par IA"]);
       selectedSources = new Set(allUniqueSources);
+
+      // Auto-apply Official Exam Perimeter if configured for this UE
+      const hasPerimeter = Array.isArray(EXAM_PERIMETER_EXCLUDE) && EXAM_PERIMETER_EXCLUDE.length > 0;
+      const perimLabel = document.getElementById('opt-exam-perimeter-label');
+      const perimCheck = document.getElementById('opt-exam-perimeter');
+      if (perimLabel) perimLabel.classList.toggle('hidden', !hasPerimeter);
+      if (hasPerimeter) {
+        let autoPerim = true;
+        try {
+          if (localStorage.getItem('ue{{UE_CODE}}_opt_exam_perimeter') === 'false') autoPerim = false;
+        } catch (e) {}
+        if (perimCheck) perimCheck.checked = autoPerim;
+        if (autoPerim) {
+          const exList = EXAM_PERIMETER_EXCLUDE.map(s => String(s).toLowerCase());
+          selectedThemes = new Set(Array.from(selectedThemes).filter(t => !exList.some(ex => String(t).toLowerCase().includes(ex))));
+          selectedAiThemes = new Set(Array.from(selectedAiThemes).filter(t => !exList.some(ex => String(t).toLowerCase().includes(ex))));
+        }
+      }
+
+      // Populate Probable (Recurrent) Questions count badge
+      const probSet = getProbableQuestionKeySet();
+      const probBadge = document.getElementById('opt-probable-count-badge');
+      if (probBadge) probBadge.textContent = String(probSet.size);
     }
 
     // AI Questions Storage in LocalStorage (custom user-generated questions)
@@ -4547,14 +4585,21 @@
           })
         : [];
 
+      let pool = [];
       if (selectionMode === 'theme') {
         const filteredOfficial = officialQuestions.filter(q => selectedThemes.has(q.theme));
         const filteredAi = aiQuestions.filter(q => selectedAiThemes.has(q.theme));
-        return [...filteredOfficial, ...filteredAi];
+        pool = [...filteredOfficial, ...filteredAi];
       } else {
         const allQuestions = [...officialQuestions, ...aiQuestions];
-        return allQuestions.filter(q => selectedSources.has(q.document));
+        pool = allQuestions.filter(q => selectedSources.has(q.document));
       }
+
+      if (currentQuizSettings.onlyProbable) {
+        const probKeys = getProbableQuestionKeySet();
+        pool = pool.filter(q => probKeys.has(getProfileQuestionKey(q)));
+      }
+      return pool;
     }
 
     function updateFiltersAndPool() {
@@ -5812,6 +5857,41 @@
 
     const EXAM_PERIMETER_EXCLUDE = {{EXAM_PERIMETER_EXCLUDE_JS}};
 
+    let _cachedProbableQuestionKeys = null;
+    function getProbableQuestionKeySet() {
+      if (_cachedProbableQuestionKeys) return _cachedProbableQuestionKeys;
+      const officialAll = [...QCM_DATASET, ...OPEN_DATASET];
+      const clusters = clusterQuestions(officialAll);
+      const keys = new Set();
+      clusters.forEach(c => {
+        if (c && Array.isArray(c.items) && c.items.length >= 2) {
+          c.items.forEach(q => keys.add(getProfileQuestionKey(q)));
+        }
+      });
+      _cachedProbableQuestionKeys = keys;
+      return keys;
+    }
+
+    function toggleProbablePartiels(enabled) {
+      currentQuizSettings.onlyProbable = Boolean(enabled);
+      updateSelectedSummary();
+    }
+
+    function toggleExamPerimeterOption(enabled) {
+      try {
+        localStorage.setItem('ue{{UE_CODE}}_opt_exam_perimeter', enabled ? 'true' : 'false');
+      } catch (e) {}
+      if (enabled) {
+        selectExamPerimeter();
+      } else {
+        const allPool = [...QCM_DATASET, ...OPEN_DATASET];
+        selectedThemes = new Set(allPool.map(q => q.theme).filter(Boolean));
+        selectedAiThemes = new Set(getAllAiQuestions().map(q => q.theme).filter(Boolean));
+        renderThemesLists();
+        updateSelectedSummary();
+      }
+    }
+
     function selectExamPerimeter() {
       const excludeList = Array.isArray(EXAM_PERIMETER_EXCLUDE) ? EXAM_PERIMETER_EXCLUDE.map(s => String(s).toLowerCase()) : [];
       const allPool = [...QCM_DATASET, ...OPEN_DATASET, ...(typeof getAiQuestions === 'function' ? getAiQuestions() : [])];
@@ -5822,6 +5902,10 @@
       });
       if (typeof setSelectionMode === 'function') setSelectionMode('theme');
       selectedThemes = new Set(included);
+      selectedAiThemes = new Set(getAllAiQuestions().map(q => q.theme).filter(t => t && !excludeList.some(ex => String(t).toLowerCase().includes(ex))));
+      const perimCheck = document.getElementById('opt-exam-perimeter');
+      if (perimCheck) perimCheck.checked = true;
+      try { localStorage.setItem('ue{{UE_CODE}}_opt_exam_perimeter', 'true'); } catch (e) {}
       renderThemesLists();
       updateSelectedSummary();
       const lbl = document.getElementById('btn-select-exam-perimeter-label');
