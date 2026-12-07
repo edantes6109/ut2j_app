@@ -148,6 +148,15 @@
       "year": "2025-2026",
       "session": "Cours Magistraux (CM 1, 3, 4, 5)",
       "description": "Questions issues directement des diaporamas et commentaires des CM 1 (tendance humaniste, Weisberg 2008, Freud 1938), CM 3-4 (processus/organisation/structure, névroses) et CM 5 (psychoses chroniques, BDA, psychose puerpérale, PMD)."
+    },
+    {
+      "id": "doc-partiel-complexe-2025",
+      "name": "Sujet Blanc Avancé – Spécial Périmètre Partiel (P1 & P2)",
+      "filename": "304_Sujet_Blanc_Complexe_Perimetre_Partiel.pdf",
+      "format": "25 QCM Complexes • 3 Questions ouvertes",
+      "year": "2025-2026",
+      "session": "Périmètre Officiel Partiel",
+      "description": "25 QCM exigeants à choix multiples fins, vignettes cliniques et diagnostics différentiels + 3 questions ouvertes couvrant strictement le périmètre officiel du partiel (P1 : CM 1 à 5 jusqu'à la psychose ; P2 : CM 1, 3, 4 et 5 — hors perversion, classifications et TSA)."
     }
   ],
   "ai": {
@@ -162,6 +171,10 @@
     "part2_teachers": "Amélie Rousseau & Nathalène Séjourné",
     "part2_included": "Approche biopsychosociale / multidimensionnelle (CM1/TD1), Méthodes d'évaluation psychologique (CM3/TD3), Annonce diagnostique & psychoéducation (CM4/TD4) et Psychopathologie développementale (CM5/TD5).",
     "part2_excluded": "Les cours sur les classifications (CM2 / DSM) et l'exemple du Trouble du Spectre de l'Autisme (CM6) ne feront pas l'objet d'une évaluation.",
-    "exclude_theme_substrings": ["perversion", "classifications", "dsm"]
+    "exclude_theme_substrings": [
+      "perversion",
+      "classifications",
+      "dsm"
+    ]
   }
 }
