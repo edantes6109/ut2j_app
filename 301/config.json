@@ -13,45 +13,99 @@
     {
       "id": "ch1",
       "partNum": 1,
-      "title": "Chapitre 1 • Introduction Historique, Épistémologique & Méthodologique",
-      "short_pill": "👶 Ch.1 : Épistémologie",
-      "description": "Définitions, débats endogène/social, Vygotski, Wallon, Piaget, Bruner, Bronfenbrenner, Doise, méthodes de recueil",
+      "title": "Chapitre 1 (CM1) • Introduction Historique, Épistémologique & Méthodologique",
+      "short_pill": "👶 Ch.1 (CM1)",
+      "description": "CM1 : Définitions, échelles de temps, théories de la connaissance, 4 niveaux de Doise, critères scientifiques & méthodes",
       "filter_js": "t.includes('Ch. 1') || t.includes('Ch.1')"
     },
     {
       "id": "ch2",
       "partNum": 1,
-      "title": "Chapitre 2 • La Vie Prénatale & le Nouveau-Né",
-      "short_pill": "🍼 Ch.2 : Prénatal & Nouveau-né",
-      "description": "Période fœtale, motricité, compétences sensorielles (vision, audition, goût/odorat), réflexes archaïques",
+      "title": "Chapitre 2 (CM2) • De l'Embryon au Nouveau-Né",
+      "short_pill": "🍼 Ch.2 (CM2)",
+      "description": "CM2 : Étapes prénatales, naissance prématurée biologique, néoténie, sensorialité & mémoire fœtales, réflexes archaïques",
       "filter_js": "t.includes('Ch. 2') || t.includes('Ch.2')"
     },
     {
       "id": "ch3",
       "partNum": 1,
-      "title": "Chapitre 3 • La Première Enfance (0 à 3 ans)",
-      "short_pill": "🧸 Ch.3 : 0-3 ans (Sensori-moteur)",
-      "description": "Développement perceptif, moteur, intelligence sensori-motrice (Piaget), attachement (Bowlby), construction de la personne",
+      "title": "Chapitre 3 (CM3 & CM4) • De la Naissance à Trois Ans (0 à 3 ans)",
+      "short_pill": "🧸 Ch.3 (CM3-4)",
+      "description": "CM3 : Interactions précoces, attachement (Bowlby, Ainsworth), méthodes & perception • CM4 : Motricité, Piaget, Wallon, sémiotique & langage",
       "filter_js": "t.includes('Ch. 3') || t.includes('Ch.3')"
     },
     {
       "id": "ch4",
       "partNum": 2,
-      "title": "Chapitre 4 • La Petite Enfance (3 à 6 ans)",
-      "short_pill": "🎨 Ch.4 : 3-6 ans (Langage & Esprit)",
-      "description": "Stade du personnalisme (Wallon), pensée préopératoire, théorie de l'esprit, acquisition du langage, dessin enfantin (Luquet)",
+      "title": "Chapitre 4 (CM5 & CM6) • Le Développement de l'Enfant de 3 à 6 ans",
+      "short_pill": "🎨 Ch.4 (CM5-6)",
+      "description": "CM5 : Croissance, pensée préopératoire, langage égocentrique & personnalisme (Wallon) • CM6 : Conscience de soi, théorie de l'esprit, langage & dessin (Luquet)",
       "filter_js": "t.includes('Ch. 4') || t.includes('Ch.4')"
     },
     {
       "id": "ch5",
       "partNum": 2,
-      "title": "Chapitre 5 • L'Enfance (6 à 12 ans) & l'Adolescence",
-      "short_pill": "🧩 Ch.5 : 6-12 ans (Opératoire & Social)",
-      "description": "Pensée opératoire concrète, épreuves de conservation, Vygotski (ZPD, concepts), conflit sociocognitif, jugement moral, relations d'amitié",
+      "title": "Chapitre 5 (Hors partiel CM1-CM6) • L'Enfance (6 à 12 ans) & l'Adolescence",
+      "short_pill": "🧩 Ch.5 (Hors partiel)",
+      "description": "Hors périmètre CM1-CM6 : Pensée opératoire concrète, conservations, Vygotski (ZPD, concepts), conflit sociocognitif, jugement moral",
       "filter_js": "t.includes('Ch. 5') || t.includes('Ch.5')"
     }
   ],
   "official_documents": [
+    {
+      "id": "doc-cm1-2026-2027",
+      "name": "CM1 (2026-2027) – Introduction, Épistémologie & Méthodologie",
+      "filename": "PY00301T_2026-2027_CM1_Introduction_Texte.pdf",
+      "format": "10 QCM",
+      "year": "2026-2027",
+      "session": "Cours Magistral 1 (C. Sorsana & H. Norimatsu)",
+      "description": "10 QCM ciblés sur le CM1 : épistémologie (Matalon, Besnier), échelles temporelles, lecture binaire/ternaire, 4 niveaux de Doise, critères scientifiques (Vauclair) et méthodes (longitudinale, transversale, analyse hiérarchique)."
+    },
+    {
+      "id": "doc-cm2-2026-2027",
+      "name": "CM2 (2026-2027) – De l'embryon au nouveau-né",
+      "filename": "PY00301T_2026-27_CM2_Texte.pdf (+ diaporama_CM2_2026-27.pdf)",
+      "format": "10 QCM",
+      "year": "2026-2027",
+      "session": "Cours Magistral 2 (H. Norimatsu & V. Tartas)",
+      "description": "10 QCM ciblés sur le CM2 : phases prénatales, prématurité biologique (Portmann, bipédie de Berge), néoténie cérébrale, ordre des sensorialités fœtales, mémoire transnatale (DeCasper, Schaal), motricité fœtale et disparition des réflexes (Zelazo, Thelen & Fisher)."
+    },
+    {
+      "id": "doc-cm3-2026-2027",
+      "name": "CM3 (2026-2027) – 0-3 ans : Interactions précoces, Attachement & Perception",
+      "filename": "PY00301T_diaporama_CM3_2026_27_b.pdf (+ CM3_CM4_Texte.pdf)",
+      "format": "10 QCM",
+      "year": "2026-2027",
+      "session": "Cours Magistral 3 (H. Norimatsu & V. Tartas)",
+      "description": "10 QCM ciblés sur le CM3 : spirale interactionnelle, imitation néonatale (Meltzoff & Moore), 6 états de vigilance (Brazelton), intersubjectivité (Trevarthen, Still-Face), attachement (Lorenz, Harlow, Bowlby, Ainsworth), éthique (3R/4R) et perception précoce (Gibson, falaise visuelle, acuité, parole)."
+    },
+    {
+      "id": "doc-cm4-2026-2027",
+      "name": "CM4 (2026-2027) – 0-3 ans : Motricité, Piaget, Wallon, Sémiotique & Langage",
+      "filename": "PY00301T_diaporama_CM4_2026_27.pdf (+ CM3_CM4_Texte.pdf)",
+      "format": "10 QCM",
+      "year": "2026-2027",
+      "session": "Cours Magistral 4 (H. Norimatsu & V. Tartas)",
+      "description": "10 QCM ciblés sur le CM4 : lois motrices et préhension, 6 sous-stades sensori-moteurs et permanence de l'objet (Piaget vs Kellman & Spelke, Baillargeon), construction de la personne 0-3 ans (Wallon, Nadel & Baudonnière), formats de Bruner, sémiotique (Klinkenberg, Saussure, Morris) et phases du langage."
+    },
+    {
+      "id": "doc-cm5-2026-2027",
+      "name": "CM5 (2026-2027) – 3-6 ans : Pensée préopératoire, Langage égocentrique & Personnalisme",
+      "filename": "PY00301T_2026-27_CM5_CM6_Texte.pdf (+ diaporama_CM5_CM6_2026-27.pdf)",
+      "format": "10 QCM",
+      "year": "2026-2027",
+      "session": "Cours Magistral 5 (H. Norimatsu & V. Tartas)",
+      "description": "10 QCM ciblés sur le CM5 : croissance physique et dominance latérale (3-6 ans), fonction sémiotique (5 conduites), pensée préopératoire et intuitive, égocentrisme (animisme, artificialisme, finalisme), débat Piaget/Vygotski sur le langage égocentrique et stade du personnalisme de Wallon."
+    },
+    {
+      "id": "doc-cm6-2026-2027",
+      "name": "CM6 (2026-2027) – 3-6 ans : Conscience de soi, Théorie de l'esprit & Dessin",
+      "filename": "PY00301T_2026-27_CM5_CM6_Texte.pdf (+ diaporama_CM5_CM6_2026-27.pdf)",
+      "format": "10 QCM",
+      "year": "2026-2027",
+      "session": "Cours Magistral 6 (H. Norimatsu & V. Tartas)",
+      "description": "10 QCM ciblés sur le CM6 : conscience de soi (Rochat), précurseurs et tâches de théorie de l'esprit (Maxi, Sally & Anne, Smarties), aspects interculturels (Baka, Japon, Norimatsu et al. 2014), distinction apparence/réalité (Flavell), syntaxe tardive et dessin enfantin (Picard & Baldy, Goodenough, Luquet)."
+    },
     {
       "id": "doc-2025-2026-cc2",
       "name": "2025-2026 – CC2 et CT SED",
@@ -163,7 +217,27 @@
   ],
   "ai": {
     "discipline": "psychologie du développement",
-    "prompt_instructions": "Questions conformes aux exigences du cours de Psychologie du Développement de la période fœtale à l'adolescence (Piaget, Wallon, Vygotski, Bruner, Bowlby, Luquet, Doise, méthodes de recherche, réflexes archaïques, théorie de l'esprit, acquisition du langage, conflit sociocognitif)."
+    "prompt_instructions": "Questions conformes aux exigences du cours PY00301T Psychologie du Développement (H. Norimatsu, C. Sorsana, V. Tartas) sur le périmètre officiel de l'examen du CM1 au CM6 (Introduction épistémologique et méthodologique + Partie I de la période fœtale à 6 ans : Piaget, Wallon, Vygotski, Bruner, Bowlby, Ainsworth, Luquet, Doise, perceptions fœtales, réflexes archaïques, théorie de l'esprit, acquisition du langage, dessin enfantin)."
+  },
+  "exam_perimeter": {
+    "title": "Périmètre Officiel de l'Examen – UE 301 : du CM1 au CM6 inclus (Période fœtale à 6 ans)",
+    "part1_icon": "👶",
+    "part1_label": "CM1 à CM4 • Introduction & De l'embryon à 3 ans (Chapitres 1, 2 & 3)",
+    "part1_included": "CM1 : Introduction épistémologique, théories de la connaissance, 4 niveaux de Doise & méthodologies (Ch. 1) • CM2 : Développement prénatal, prématurité biologique, néoténie, sensorialité/mémoire fœtales & réflexes (Ch. 2) • CM3 & CM4 : Interactions précoces, attachement (Bowlby, Ainsworth), perception, motricité, intelligence sensori-motrice (Piaget), émotions/personne (Wallon), sémiotique & langage 0-3 ans (Ch. 3).",
+    "part1_excluded": "Aucun retrait sur les CM1 à CM4 : l'intégralité des Chapitres 1, 2 et 3 est au programme de l'examen.",
+    "part2_icon": "🎨",
+    "part2_label": "CM5 & CM6 • L'enfant de 3 à 6 ans (Chapitre 4) — Fin du périmètre",
+    "part2_included": "CM5 : Croissance & motricité (3-6 ans), fonction sémiotique, pensée préopératoire & intuitive (Piaget), langage égocentrique (Piaget vs Vygotski) et stade du personnalisme (Wallon) • CM6 : Conscience de soi (Rochat), théorie de l'esprit & fausses croyances, distinction apparence/réalité (Flavell), langage & dessin enfantin (Luquet, Goodenough, Picard & Baldy).",
+    "part2_excluded": "Les cours au-delà du CM6 (Chapitre 5 : 6 à 12 ans & prémices de l'adolescence — opérations concrètes, pensée catégorielle 6-12 ans, ZPD & concepts scientifiques à l'âge scolaire, conflit sociocognitif, jugement moral) sont hors périmètre.",
+    "exclude_theme_substrings": [
+      "ch. 5 (5.1) pensée catégorielle",
+      "ch. 5 (5.2)",
+      "ch. 5 (5.3)",
+      "ch. 5 (5.4)",
+      "ch. 5 (5.5)",
+      "ch. 5 (5.6)",
+      "ch. 5 (5.7)"
+    ]
   }
 }
 

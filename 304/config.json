@@ -69,13 +69,22 @@
   ],
   "official_documents": [
     {
+      "id": "doc-2025-2026-s1",
+      "name": "2025-2026 – Session 1",
+      "filename": "2025-26_304_session 1.pdf",
+      "format": "40 QCM",
+      "year": "2025-2026",
+      "session": "CC final et CT SED",
+      "description": "Dernière annale officielle en date (40 QCMs complets : Q1-Q20 Partie 1 psychanalytique, Q21-Q40 Partie 2 approche multidimensionnelle)."
+    },
+    {
       "id": "doc-2024-2025-s1",
       "name": "2024-2025 – Session 1",
       "filename": "304_Annale_-_202452025_Session_1.docx",
       "format": "40 QCM",
       "year": "2024-2025",
       "session": "Session 1",
-      "description": "Dernière annale officielle en date (40 QCMs complets couvrant l'ensemble du semestre)."
+      "description": "Annale officielle complète (40 QCMs couvrant les Parties 1 et 2 du semestre)."
     },
     {
       "id": "doc-2023-2024-s1",
