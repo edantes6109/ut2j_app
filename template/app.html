@@ -828,6 +828,14 @@
                 </span>
                 <input type="checkbox" id="opt-weak-chapters" onchange="toggleWeakChaptersOption(this.checked)" class="rounded border-slate-300 text-amber-600 h-4 w-4 focus:ring-amber-500 cursor-pointer">
               </label>
+              <label id="opt-dated-annales-label" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-emerald-50/70 border border-emerald-200 hover:bg-emerald-100/60 text-xs cursor-pointer text-slate-800 font-medium transition" title="Inclut strictement les questions issues d'annales officielles datées (exclut les questions de CM, TD, sujets d'entraînement sans date et l'IA)">
+                <span class="flex items-center gap-1.5 font-bold text-emerald-900 min-w-0">
+                  <span aria-hidden="true">📜</span>
+                  <span class="truncate">Annales datées uniq.</span>
+                  <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200" id="opt-dated-annales-count-badge">0</span>
+                </span>
+                <input type="checkbox" id="opt-dated-annales-only" onchange="toggleDatedAnnalesOnly(this.checked)" class="rounded border-slate-300 text-emerald-600 h-4 w-4 focus:ring-emerald-500 cursor-pointer">
+              </label>
             </div>
 
             <!-- Selected Summary Box (the launch button lives in the fixed bottom bar) -->
@@ -4590,6 +4598,9 @@
 
       // Populate Weak Chapters count badge
       updateWeakChaptersBadge();
+
+      // Populate Dated Annales count badge
+      updateDatedAnnalesBadge();
     }
 
     // AI Questions Storage in LocalStorage (custom user-generated questions)
@@ -4783,11 +4794,53 @@
         pool = allQuestions.filter(q => selectedSources.has(q.document));
       }
 
+      if (currentQuizSettings.onlyDatedAnnales) {
+        pool = pool.filter(isDatedAnnaleQuestion);
+      }
+
       if (currentQuizSettings.onlyProbable) {
         const probKeys = getProbableQuestionKeySet();
         pool = pool.filter(q => probKeys.has(getProfileQuestionKey(q)));
       }
       return pool;
+    }
+
+    function isDatedAnnaleDocumentName(docName) {
+      const doc = String(docName || '').trim();
+      if (!doc) return false;
+      if (/^(cm\s*\d*|td\s*\d*|cours\b|entra[îi]nement\b|exercices?\b|livret\b|exemple\b|questions?\s+ouvertes?\s+types?|sujet\s+blanc\s+avanc)/i.test(doc)) {
+        return false;
+      }
+      return /\b20\d{2}(?:\s*[-–/]\s*20\d{2})?\b/.test(doc);
+    }
+
+    function isDatedAnnaleQuestion(q) {
+      if (!q || q.isAiGenerated) return false;
+      return isDatedAnnaleDocumentName(q.document);
+    }
+
+    function updateDatedAnnalesBadge() {
+      const badge = document.getElementById('opt-dated-annales-count-badge');
+      if (!badge) return;
+      const officialMatchingType = [
+        ...(includeQCM ? QCM_DATASET.filter(isQcm) : []),
+        ...(includeOpen ? OPEN_DATASET.filter(isOpen) : [])
+      ];
+      const count = officialMatchingType.filter(isDatedAnnaleQuestion).length;
+      badge.textContent = String(count);
+    }
+
+    function toggleDatedAnnalesOnly(enabled) {
+      currentQuizSettings.onlyDatedAnnales = Boolean(enabled);
+      if (selectionMode === 'source') {
+        if (enabled) {
+          selectedSources = new Set(OFFICIAL_DOCUMENTS.map(d => d.name).filter(isDatedAnnaleDocumentName));
+        } else {
+          selectedSources = new Set([...OFFICIAL_DOCUMENTS.map(d => d.name), "Questions Générées par IA"]);
+        }
+        renderSourcesList();
+      }
+      updateSelectedSummary();
     }
 
     function updateFiltersAndPool() {
@@ -4801,6 +4854,7 @@
       }
 
       updateAiBadgeCounts();
+      updateDatedAnnalesBadge();
       renderThemesLists();
       renderSourcesList();
       updateSelectedSummary();
