@@ -166,6 +166,51 @@
       "year": "2025-2026",
       "session": "Périmètre Officiel Partiel",
       "description": "25 QCM exigeants à choix multiples fins, vignettes cliniques et diagnostics différentiels + 3 questions ouvertes couvrant strictement le périmètre officiel du partiel (P1 : CM 1 à 5 jusqu'à la psychose ; P2 : CM 1, 3, 4 et 5 — hors perversion, classifications et TSA)."
+    },
+    {
+      "id": "doc-td1-diapo",
+      "name": "TD 1 – Diapo : Une psychologie dite clinique (Casper & Gumpper)",
+      "filename": "UE 304-TD1-Diapo.pdf",
+      "format": "8 QCM Ciblés",
+      "year": "2025-2026",
+      "session": "Travaux Dirigés – TD 1",
+      "description": "Histoire et enjeux contemporains du qualificatif « clinique » d'après M.-C. Casper & S. Gumpper (2018) : Janet, Hartenberg & Valentin, Hesnard & Régis, Lagache, Favez-Boutonier, Anzieu et réformes des Masters."
+    },
+    {
+      "id": "doc-td2-diapo",
+      "name": "TD 2 – Diapo : Le symptôme et la causalité psychique",
+      "filename": "UE 304 - TD 2 symptome.pptx",
+      "format": "8 QCM Ciblés",
+      "year": "2025-2026",
+      "session": "Travaux Dirigés – TD 2",
+      "description": "Définition psychanalytique du symptôme (conflit actuel/inactuel, énigme/hiéroglyphes, caractère hybride, bénéfice secondaire) et opposition « trouble à réduire » vs « symptôme à entendre » (Metz & Thevenot, 2006)."
+    },
+    {
+      "id": "doc-td3-diapo",
+      "name": "TD 3 – Diapo : Approche structurale & Névroses",
+      "filename": "Diapo TD 3 PY 304.pdf",
+      "format": "8 QCM Ciblés",
+      "year": "2025-2026",
+      "session": "Travaux Dirigés – TD 3",
+      "description": "Approche structurale de la personnalité (métaphore du bloc de cristal, Freud/Lacan vs Bergeret, tableau des 3 lignées, organisations hystérique, obsessionnelle et phobique, synthèse des 4 cas cliniques)."
+    },
+    {
+      "id": "doc-td4-diapo",
+      "name": "TD 4 – Diapo : La psychose (Schreber & Cas Vincent)",
+      "filename": "PPT TD 4 - La psychose.pptx",
+      "format": "8 QCM Ciblés",
+      "year": "2025-2026",
+      "session": "Travaux Dirigés – TD 4",
+      "description": "Organisation psychotique, classification des psychoses (chroniques dissociatives/non dissociatives, affectives, aiguës) et études cliniques détaillées du Président Schreber et du cas de Vincent."
+    },
+    {
+      "id": "doc-td-poly-2025",
+      "name": "TD – Polycopié des Textes & Études de Cas (TD 1 à 4)",
+      "filename": "Poly TD 2025 - copie.pdf",
+      "format": "8 QCM Approfondis",
+      "year": "2025-2026",
+      "session": "Recueil Textes TD 1 à 4",
+      "description": "Questions approfondies sur les textes intégraux du polycopié de TD (jusqu'au TD 4 inclus au partiel) : Freud (XVIIe Leçon, cas de la tache d'encre et du cérémonial du coucher), Metz & Thevenot (cas Bertrand), cas de Mme L., cas de Vincent et Président Schreber."
     }
   ],
   "ai": {
