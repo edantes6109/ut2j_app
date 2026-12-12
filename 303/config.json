@@ -53,6 +53,15 @@
   ],
   "official_documents": [
     {
+      "id": "doc-2026-2027-blanc",
+      "name": "2026-2027 – Examen Blanc",
+      "filename": "examen blanc 303 2026-2027.pdf",
+      "format": "14 QCM",
+      "year": "2026-2027",
+      "session": "Examen Blanc Officiel (CCF & CT)",
+      "description": "Examen blanc officiel 2026-2027 de S. Perrissol avec tableaux descriptifs, graphique et calcul du t de Student indépendant (inondations de Valence avant/après, comparaison Séville/Madrid)."
+    },
+    {
       "id": "doc-2024-2025-s1",
       "name": "2024-2025 – Session 1",
       "filename": "303 Annale - 2024_2025 - session 1 - corrigé.pdf",
@@ -105,6 +114,15 @@
       "year": "2016-2017",
       "session": "Session 1",
       "description": "Annale historique (impact des vœux présidentiels télévisés avec test du signe, et satisfaction politique gauche vs droite avec calcul manuel de Mann-Whitney)."
+    },
+    {
+      "id": "doc-td-livret",
+      "name": "Livret d'exercices TD UE303 (S. Perrissol)",
+      "filename": "Livret d'exercices UE303 (TD Officiels S. Perrissol)",
+      "format": "19 QCM + 15 Exercices",
+      "year": "2026-2027",
+      "session": "Livret complet de TD (36 p.)",
+      "description": "Intégralité des QCM et des 15 exercices complets corrigés du Livret de TD officiel : t de Student indépendant, U de Mann-Whitney, t à mesures répétées, W de Wilcoxon et t à échantillon unique."
     },
     {
       "id": "doc-entrainement-similaire",

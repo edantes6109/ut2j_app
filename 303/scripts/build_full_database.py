@@ -11,6 +11,7 @@ import csv
 import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 
+from data_exam_blanc_2026 import EXAMS_BLANC_2026
 from data_exams_part1 import EXAMS_PART1
 from data_exams_part2 import EXAMS_PART2
 from data_exams_part3 import EXAMS_PART3
@@ -29,7 +30,7 @@ def main():
     os.makedirs(DOCS_DIR, exist_ok=True)
     os.makedirs(DATA_DIR, exist_ok=True)
 
-    all_exams = EXAMS_PART1 + EXAMS_PART2 + EXAMS_TD_LIVRET + EXAMS_PART3
+    all_exams = EXAMS_BLANC_2026 + EXAMS_PART1 + EXAMS_PART2 + EXAMS_TD_LIVRET + EXAMS_PART3
     all_open = OPEN_TD_LIVRET + OPEN_QUESTIONS
     total_qcm = sum(len(e["questions"]) for e in all_exams)
     print(f"Loaded {len(all_exams)} exam sets with a total of {total_qcm} QCM questions.")
@@ -249,7 +250,7 @@ def main():
     notes_data = [
         ("Scope & Structure", "Base de données exhaustive des questions d'examen de l'UE PY00303T (Statistiques en psychologie, Stéphane Perrissol, Université Toulouse Jean Jaurès). La structure reproduit rigoureusement celle des UE 301 et 304 avec trois onglets : 'QCM', 'Open questions' et 'Notes'."),
         ("Correction Source", "Chaque question précise l'origine exacte de sa clé de correction : (1) 'Corrigé officiel' pour les annales disposant du document ou diaporama de correction officiel de S. Perrissol (2024-2025 Session 1, 2024-2025 Examen Blanc, 2023-2024 Session 1) ; (2) 'PDF du cours' pour les réponses établies et vérifiées à partir du polycopié officiel PY00303T-SI_26-27-R-IRIS.pdf (2023-2024 Examen Blanc n°2, 2022-2023 Session 1, 2016-2017 Session 1, Entraînement Intensif, Exercices ouverts) ; (3) 'Généré par IA' pour la banque complémentaire."),
-        ("Exams covered", f"{len(all_exams)} sujets complets intégrés pour un total de {total_qcm} QCM : 2024-2025 Session 1 (14 Q), 2024-2025 Examen Blanc (14 Q), 2023-2024 Session 1 (17 Q), 2023-2024 Examen Blanc n°2 (15 Q), 2022-2023 Session 1 (16 Q), 2016-2017 Session 1 (18 Q), et Entraînement Intensif – Cas Similaires aux Annales (20 Q)."),
+        ("Exams covered", f"{len(all_exams)} sujets complets intégrés pour un total de {total_qcm} QCM : 2026-2027 Examen Blanc (14 Q), 2024-2025 Session 1 (14 Q), 2024-2025 Examen Blanc (14 Q), 2023-2024 Session 1 (17 Q), 2023-2024 Examen Blanc n°2 (15 Q), 2022-2023 Session 1 (16 Q), 2016-2017 Session 1 (18 Q), Livret d'exercices TD UE303 (19 Q), et Entraînement Intensif – Cas Similaires aux Annales (20 Q)."),
         ("Chapitres & Thèmes", "Les questions sont structurées en 5 chapitres couvrant 2 parties : Partie 1 (Ch. 1 Variables & Plans expérimentaux ; Ch. 2 Hypothèses H0/H1, seuil α, erreurs Type 1/2 et décision) et Partie 2 (Ch. 3 Conditions d'application Shapiro-Wilk/Levene & Choix du test ; Ch. 4 Échantillons indépendants : t de Student, t de Welch, U de Mann-Whitney ; Ch. 5 Échantillons appariés & échantillon unique : t apparié, W de Wilcoxon, test du signe, t unique, normes APA).")
     ]
 
