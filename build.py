@@ -175,6 +175,115 @@ def read_allowed_users(ue_dir):
     return users
 
 
+PROFILE_EMAIL_ALIASES = {
+    "edantes610@protonmail.com": "k.burdillat@tbs-education.org",
+    "k.burdillat@tbs-education.org": "k.burdillat@tbs-education.org",
+}
+
+
+def canonicalize_profile_email(email):
+    norm = str(email or "").strip().lower() or "invite.local"
+    return PROFILE_EMAIL_ALIASES.get(norm, norm)
+
+
+def prune_ghost_unfinished_sessions(profile):
+    sessions = profile.get("sessions")
+    unfinished = profile.get("unfinishedSessions")
+    if not isinstance(sessions, list) or not isinstance(unfinished, list):
+        return
+    completed_by_quiz = {}
+    for s in sessions:
+        if not isinstance(s, dict):
+            continue
+        ts = s.get("timestamp") or 0
+        for qid_key in ("quizId", "fullQuizId"):
+            qid = s.get(qid_key)
+            if qid:
+                completed_by_quiz[qid] = max(completed_by_quiz.get(qid, 0), ts)
+    cleaned = []
+    for d in unfinished:
+        if not isinstance(d, dict):
+            continue
+        qid = d.get("fullQuizId") or d.get("quizId")
+        started_at = d.get("startedAt") or 0
+        if qid and qid in completed_by_quiz and completed_by_quiz[qid] >= started_at:
+            continue
+        cleaned.append(d)
+    profile["unfinishedSessions"] = cleaned
+
+
+def load_seeded_profiles(ue_dir, code):
+    seed_dir = os.path.join(ue_dir, "data", "seeded_profiles")
+    if not os.path.isdir(seed_dir):
+        return {}
+    by_email = {}
+    for fname in sorted(os.listdir(seed_dir)):
+        if not fname.endswith(".json"):
+            continue
+        fpath = os.path.join(seed_dir, fname)
+        data = load_json(fpath, default=None)
+        if not isinstance(data, dict) or not isinstance(data.get("questionStats"), dict):
+            continue
+        canonical = canonicalize_profile_email(data.get("email") or fname[:-5])
+        prof = {
+            "version": 1,
+            "ueCode": str(code),
+            "ueTitle": data.get("ueTitle", ""),
+            "email": canonical,
+            "createdAt": data.get("createdAt") or 0,
+            "updatedAt": data.get("updatedAt") or 0,
+            "sessions": list(data.get("sessions") or []),
+            "questionStats": dict(data.get("questionStats") or {}),
+            "savedQuizzes": list(data.get("savedQuizzes") or []),
+            "unfinishedSessions": list(data.get("unfinishedSessions") or []),
+        }
+        prune_ghost_unfinished_sessions(prof)
+        if canonical not in by_email:
+            by_email[canonical] = prof
+        else:
+            existing = by_email[canonical]
+            seen_s = {s.get("id") for s in existing["sessions"] if isinstance(s, dict) and s.get("id")}
+            for s in prof["sessions"]:
+                if isinstance(s, dict) and (not s.get("id") or s.get("id") not in seen_s):
+                    existing["sessions"].append(s)
+                    if s.get("id"):
+                        seen_s.add(s["id"])
+            existing["sessions"].sort(key=lambda x: x.get("timestamp") or 0, reverse=True)
+
+            seen_q = {sq.get("quizId") for sq in existing["savedQuizzes"] if isinstance(sq, dict) and sq.get("quizId")}
+            for sq in prof["savedQuizzes"]:
+                if isinstance(sq, dict) and sq.get("quizId") and sq["quizId"] not in seen_q:
+                    existing["savedQuizzes"].append(sq)
+                    seen_q.add(sq["quizId"])
+            existing["savedQuizzes"].sort(key=lambda x: x.get("savedAt") or 0, reverse=True)
+
+            seen_d = {d.get("id") for d in existing["unfinishedSessions"] if isinstance(d, dict) and d.get("id")}
+            for d in prof["unfinishedSessions"]:
+                if isinstance(d, dict) and d.get("id") and d["id"] not in seen_d:
+                    existing["unfinishedSessions"].append(d)
+                    seen_d.add(d["id"])
+            existing["unfinishedSessions"].sort(key=lambda x: x.get("updatedAt") or 0, reverse=True)
+
+            for qk, st in prof["questionStats"].items():
+                if not isinstance(st, dict):
+                    continue
+                ex_st = existing["questionStats"].get(qk)
+                if not ex_st or (st.get("lastAttemptAt") or 0) >= (ex_st.get("lastAttemptAt") or 0):
+                    existing["questionStats"][qk] = st
+            existing["updatedAt"] = max(existing["updatedAt"] or 0, prof["updatedAt"] or 0)
+            prune_ghost_unfinished_sessions(existing)
+
+    result = {}
+    for canonical, prof in by_email.items():
+        raw_bytes = json.dumps(prof, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        seed_hash = "seed_" + hashlib.sha256(raw_bytes).hexdigest()[:16]
+        result[canonical] = {
+            "seedHash": seed_hash,
+            "profile": prof,
+        }
+    return result
+
+
 def build_ue(code):
     ue_dir = os.path.join(ROOT, code)
     cfg = load_json(os.path.join(ue_dir, "ue.json"))
@@ -310,8 +419,12 @@ def build_ue(code):
         </div>
       </div>"""
 
+    seeded_profiles = load_seeded_profiles(ue_dir, code)
+
     print(f"\n=== UE {code} ===")
     print(f"   Loaded {len(qcm)} QCM, {len(open_q)} Open, {len(ai_bank)} AI bank items, {len(users)} authorized user(s).")
+    if seeded_profiles:
+        print(f"   Seeded {len(seeded_profiles)} member profile(s) for GitHub sync.")
     print(f"   Structure: {len(categories)} categories, {total_sessions_count} official documents ({total_qcm_sessions} QCM, {total_open_sessions} Open).")
 
     with open(TEMPLATE_PATH, "r", encoding="utf-8") as f:
@@ -329,6 +442,7 @@ def build_ue(code):
         "{{OPEN_DATA}}": js_json(open_q),
         "{{AI_BANK_DATA}}": js_json(ai_bank),
         "{{ALLOWED_HASHES}}": js_json(hashes),
+        "{{SEEDED_MEMBER_PROFILES_JS}}": js_json(seeded_profiles),
         "{{DARK_CSS}}": build_dark_css(),
         "{{UE_CODE}}": esc(code),
         "{{UE_TITLE}}": esc(cfg.get("title", f"UE {code}")),
@@ -378,8 +492,12 @@ def build_landing(ues):
     cards = []
     all_hashes = []
     seen_hashes = set()
+    hub_seeded_profiles = {}
     for code in ues:
         ue_dir = os.path.join(ROOT, code)
+        seeded_for_ue = load_seeded_profiles(ue_dir, code)
+        if seeded_for_ue:
+            hub_seeded_profiles[code] = seeded_for_ue
         for u in read_allowed_users(ue_dir):
             h = hashlib.sha256(f"{u['email']}:{u['pin']}".encode("utf-8")).hexdigest()
             if h not in seen_hashes:
@@ -434,6 +552,7 @@ def build_landing(ues):
     cards_html = "\n".join("      " + c for c in cards).strip()
     hashes_js = json.dumps(all_hashes, ensure_ascii=False)
     ues_js = json.dumps(list(ues), ensure_ascii=False)
+    hub_seeded_js = json.dumps(hub_seeded_profiles, ensure_ascii=False).replace("</", "<\\/")
     page = """<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -1112,9 +1231,114 @@ def build_landing(ues):
       'k.burdillat@tbs-education.org': 'k.burdillat@tbs-education.org'
     };
 
+    const HUB_SEEDED_PROFILES = {{HUB_SEEDED_PROFILES_JS}};
+
     function getCanonicalHubProfileEmail(email) {
       const norm = (email || '').trim().toLowerCase() || 'invite.local';
       return HUB_PROFILE_ALIASES[norm] || norm;
+    }
+
+    function applyHubSeededProfile(code, normEmail, storageKey, profile) {
+      const ueSeeds = HUB_SEEDED_PROFILES && HUB_SEEDED_PROFILES[code];
+      const seedEntry = ueSeeds && ueSeeds[normEmail];
+      if (!seedEntry || !seedEntry.seedHash || !seedEntry.profile) return profile;
+      const applied = (profile && Array.isArray(profile.appliedSeeds)) ? profile.appliedSeeds : [];
+      if (applied.includes(seedEntry.seedHash)) return profile;
+
+      const seedProf = JSON.parse(JSON.stringify(seedEntry.profile));
+      if (!profile || typeof profile !== 'object') {
+        seedProf.email = normEmail;
+        seedProf.ueCode = String(code);
+        seedProf.appliedSeeds = [seedEntry.seedHash];
+        try { localStorage.setItem(storageKey, JSON.stringify(seedProf)); } catch (e) {}
+        return seedProf;
+      }
+
+      const seedSessionIds = new Set((seedProf.sessions || []).map(s => s && s.id).filter(Boolean));
+      const localOnlySessions = (profile.sessions || []).filter(s => s && (!s.id || !seedSessionIds.has(s.id)));
+
+      const mergedSessions = [...(seedProf.sessions || []), ...localOnlySessions];
+      mergedSessions.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+      const mergedSaved = [...(seedProf.savedQuizzes || [])];
+      const seenSaved = new Set(mergedSaved.map(q => q && q.quizId).filter(Boolean));
+      (profile.savedQuizzes || []).forEach(sq => {
+        if (sq && sq.quizId && !seenSaved.has(sq.quizId)) {
+          mergedSaved.push(sq);
+          seenSaved.add(sq.quizId);
+        }
+      });
+      mergedSaved.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+
+      const mergedDrafts = [...(seedProf.unfinishedSessions || [])];
+      const seenDrafts = new Set(mergedDrafts.map(d => d && d.id).filter(Boolean));
+      (profile.unfinishedSessions || []).forEach(d => {
+        if (d && d.id && !seenDrafts.has(d.id)) {
+          mergedDrafts.push(d);
+          seenDrafts.add(d.id);
+        }
+      });
+      const completedByQuiz = {};
+      mergedSessions.forEach(s => {
+        if (!s) return;
+        const ts = s.timestamp || 0;
+        if (s.quizId) completedByQuiz[s.quizId] = Math.max(completedByQuiz[s.quizId] || 0, ts);
+        if (s.fullQuizId) completedByQuiz[s.fullQuizId] = Math.max(completedByQuiz[s.fullQuizId] || 0, ts);
+      });
+      const cleanedDrafts = mergedDrafts.filter(d => {
+        if (!d) return false;
+        const qid = d.fullQuizId || d.quizId;
+        if (qid && completedByQuiz[qid] !== undefined && completedByQuiz[qid] >= (d.startedAt || 0)) return false;
+        return true;
+      });
+      cleanedDrafts.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      const extraCounts = {};
+      localOnlySessions.forEach(sess => {
+        (sess.items || []).forEach(it => {
+          if (!it || !it.qKey) return;
+          if (!extraCounts[it.qKey]) extraCounts[it.qKey] = { attempts: 0, correct: 0, missed: 0 };
+          extraCounts[it.qKey].attempts += 1;
+          if (it.isMissed) extraCounts[it.qKey].missed += 1;
+          else extraCounts[it.qKey].correct += 1;
+        });
+      });
+
+      const mergedStats = { ...(seedProf.questionStats || {}) };
+      Object.keys(profile.questionStats || {}).forEach(qKey => {
+        const localStat = profile.questionStats[qKey];
+        if (!localStat) return;
+        const seedStat = mergedStats[qKey];
+        if (!seedStat) {
+          mergedStats[qKey] = localStat;
+        } else {
+          const extra = extraCounts[qKey];
+          const takeLocal = (localStat.lastAttemptAt || 0) > (seedStat.lastAttemptAt || 0);
+          if (extra && extra.attempts > 0) {
+            mergedStats[qKey] = {
+              ...(takeLocal ? localStat : seedStat),
+              attempts: (seedStat.attempts || 0) + extra.attempts,
+              correctCount: (seedStat.correctCount || 0) + extra.correct,
+              missedCount: (seedStat.missedCount || 0) + extra.missed,
+              activeError: takeLocal ? localStat.activeError : seedStat.activeError
+            };
+          } else if (takeLocal) {
+            mergedStats[qKey] = localStat;
+          }
+        }
+      });
+
+      profile.sessions = mergedSessions;
+      profile.savedQuizzes = mergedSaved;
+      profile.unfinishedSessions = cleanedDrafts;
+      profile.questionStats = mergedStats;
+      profile.email = normEmail;
+      profile.ueCode = String(code);
+      profile.createdAt = Math.min(profile.createdAt || Date.now(), seedProf.createdAt || Date.now());
+      profile.updatedAt = Math.max(profile.updatedAt || 0, seedProf.updatedAt || 0, Date.now());
+      profile.appliedSeeds = [...applied, seedEntry.seedHash];
+      try { localStorage.setItem(storageKey, JSON.stringify(profile)); } catch (e) {}
+      return profile;
     }
 
     function renderHubMemberDashboard(email) {
@@ -1195,6 +1419,7 @@ def build_landing(ues):
               localStorage.removeItem(legacyKey);
             }
           });
+          profile = applyHubSeededProfile(code, normEmail, storageKey, profile);
         } catch (err) {}
 
         const covEl = document.getElementById('ue-cov-text-' + code);
@@ -1320,7 +1545,7 @@ def build_landing(ues):
   </script>
 </body>
 </html>
-""".replace("{{CARDS}}", cards_html).replace("{{ALLOWED_HASHES}}", hashes_js).replace("{{AVAILABLE_UES}}", ues_js)
+""".replace("{{CARDS}}", cards_html).replace("{{ALLOWED_HASHES}}", hashes_js).replace("{{AVAILABLE_UES}}", ues_js).replace("{{HUB_SEEDED_PROFILES_JS}}", hub_seeded_js)
     with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
     print(f"\nGenerated landing page index.html listing: {', '.join(ues)}")

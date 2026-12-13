@@ -444,7 +444,7 @@
           </label>
 
           <label class="flex items-start gap-3 p-3 rounded-xl border border-indigo-200 bg-indigo-50/40 hover:bg-indigo-50 cursor-pointer transition">
-            <input type="checkbox" id="filter-type-open" checked onchange="updateFiltersAndPool()" class="mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4">
+            <input type="checkbox" id="filter-type-open" onchange="updateFiltersAndPool()" class="mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4">
             <div class="flex-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs sm:text-sm font-bold text-slate-900">Questions ouvertes ✍️</span>
@@ -3856,7 +3856,7 @@
     let selectedAiThemes = new Set();
     let selectedSources = new Set();
     let includeQCM = true;
-    let includeOpen = true;
+    let includeOpen = false;
 
     let currentQuizSettings = {
       count: 10,
@@ -4558,6 +4558,11 @@
     }
 
     function initAppSelections() {
+      const openTypeCheck = document.getElementById('filter-type-open');
+      if (openTypeCheck) openTypeCheck.checked = includeOpen;
+      const qcmTypeCheck = document.getElementById('filter-type-qcm');
+      if (qcmTypeCheck) qcmTypeCheck.checked = includeQCM;
+
       initAiThemeSelect();
       initDynamicBadges();
 
@@ -7743,6 +7748,9 @@
       isQuizPaused = false;
       pauseStartTimestamp = 0;
       updatePauseOverlayUI();
+      if (activeQuiz) {
+        activeQuiz.isCompleted = true;
+      }
 
       let totalMaxPoints = 0;
       let totalEarnedPoints = 0;
@@ -8459,6 +8467,111 @@
       'k.burdillat@tbs-education.org': 'k.burdillat@tbs-education.org'
     };
 
+    const SEEDED_MEMBER_PROFILES = {{SEEDED_MEMBER_PROFILES_JS}};
+
+    function pruneGhostUnfinishedSessions(profile) {
+      if (!profile || !Array.isArray(profile.unfinishedSessions) || !Array.isArray(profile.sessions)) return false;
+      const completedByQuiz = {};
+      profile.sessions.forEach(s => {
+        if (!s) return;
+        const ts = s.timestamp || 0;
+        if (s.quizId) completedByQuiz[s.quizId] = Math.max(completedByQuiz[s.quizId] || 0, ts);
+        if (s.fullQuizId) completedByQuiz[s.fullQuizId] = Math.max(completedByQuiz[s.fullQuizId] || 0, ts);
+      });
+      const beforeLen = profile.unfinishedSessions.length;
+      profile.unfinishedSessions = profile.unfinishedSessions.filter(d => {
+        if (!d) return false;
+        const qid = d.fullQuizId || d.quizId;
+        if (qid && completedByQuiz[qid] !== undefined && completedByQuiz[qid] >= (d.startedAt || 0)) {
+          return false;
+        }
+        return true;
+      });
+      return profile.unfinishedSessions.length !== beforeLen;
+    }
+
+    function applySeededMemberProfile(profile, canonical, storageKey) {
+      const seedEntry = SEEDED_MEMBER_PROFILES && SEEDED_MEMBER_PROFILES[canonical];
+      if (!seedEntry || !seedEntry.seedHash || !seedEntry.profile) return false;
+      const applied = Array.isArray(profile.appliedSeeds) ? profile.appliedSeeds : [];
+      if (applied.includes(seedEntry.seedHash)) return false;
+
+      const seedProf = JSON.parse(JSON.stringify(seedEntry.profile));
+      const seedSessionIds = new Set((seedProf.sessions || []).map(s => s && s.id).filter(Boolean));
+      const localOnlySessions = (profile.sessions || []).filter(s => s && (!s.id || !seedSessionIds.has(s.id)));
+
+      const mergedSessions = [...(seedProf.sessions || []), ...localOnlySessions];
+      mergedSessions.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+      const mergedSaved = [...(seedProf.savedQuizzes || [])];
+      const seenSaved = new Set(mergedSaved.map(q => q && q.quizId).filter(Boolean));
+      (profile.savedQuizzes || []).forEach(sq => {
+        if (sq && sq.quizId && !seenSaved.has(sq.quizId)) {
+          mergedSaved.push(sq);
+          seenSaved.add(sq.quizId);
+        }
+      });
+      mergedSaved.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+
+      const mergedDrafts = [...(seedProf.unfinishedSessions || [])];
+      const seenDrafts = new Set(mergedDrafts.map(d => d && d.id).filter(Boolean));
+      (profile.unfinishedSessions || []).forEach(d => {
+        if (d && d.id && !seenDrafts.has(d.id)) {
+          mergedDrafts.push(d);
+          seenDrafts.add(d.id);
+        }
+      });
+      mergedDrafts.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      const extraCounts = {};
+      localOnlySessions.forEach(sess => {
+        (sess.items || []).forEach(it => {
+          if (!it || !it.qKey) return;
+          if (!extraCounts[it.qKey]) extraCounts[it.qKey] = { attempts: 0, correct: 0, missed: 0 };
+          extraCounts[it.qKey].attempts += 1;
+          if (it.isMissed) extraCounts[it.qKey].missed += 1;
+          else extraCounts[it.qKey].correct += 1;
+        });
+      });
+
+      const mergedStats = { ...(seedProf.questionStats || {}) };
+      Object.keys(profile.questionStats || {}).forEach(qKey => {
+        const localStat = profile.questionStats[qKey];
+        if (!localStat) return;
+        const seedStat = mergedStats[qKey];
+        if (!seedStat) {
+          mergedStats[qKey] = localStat;
+        } else {
+          const extra = extraCounts[qKey];
+          const takeLocal = (localStat.lastAttemptAt || 0) > (seedStat.lastAttemptAt || 0);
+          if (extra && extra.attempts > 0) {
+            mergedStats[qKey] = {
+              ...(takeLocal ? localStat : seedStat),
+              attempts: (seedStat.attempts || 0) + extra.attempts,
+              correctCount: (seedStat.correctCount || 0) + extra.correct,
+              missedCount: (seedStat.missedCount || 0) + extra.missed,
+              activeError: takeLocal ? localStat.activeError : seedStat.activeError
+            };
+          } else if (takeLocal) {
+            mergedStats[qKey] = localStat;
+          }
+        }
+      });
+
+      profile.sessions = mergedSessions;
+      profile.savedQuizzes = mergedSaved;
+      profile.unfinishedSessions = mergedDrafts;
+      profile.questionStats = mergedStats;
+      profile.createdAt = Math.min(profile.createdAt || Date.now(), seedProf.createdAt || Date.now());
+      profile.updatedAt = Math.max(profile.updatedAt || 0, seedProf.updatedAt || 0, Date.now());
+      profile.appliedSeeds = [...applied, seedEntry.seedHash];
+      pruneGhostUnfinishedSessions(profile);
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(profile));
+      } catch (e) {}
+      return true;
+    }
+
     function getCanonicalProfileEmail(email) {
       const norm = normalizeAuthEmail(email) || 'invite.local';
       return PROFILE_EMAIL_ALIASES[norm] || norm;
@@ -8595,6 +8708,11 @@
           }
         } catch (e) {}
       });
+
+      applySeededMemberProfile(profile, canonical, key);
+      if (pruneGhostUnfinishedSessions(profile)) {
+        try { localStorage.setItem(key, JSON.stringify(profile)); } catch (e) {}
+      }
 
       return profile;
     }
@@ -11208,8 +11326,13 @@
           const current = loadMemberProfile();
           imported.email = current.email;
           imported.ueCode = '{{UE_CODE}}';
+          const currentSeeds = Array.isArray(current.appliedSeeds) ? current.appliedSeeds : [];
+          const importedSeeds = Array.isArray(imported.appliedSeeds) ? imported.appliedSeeds : [];
+          imported.appliedSeeds = Array.from(new Set([...currentSeeds, ...importedSeeds]));
+          pruneGhostUnfinishedSessions(imported);
           saveMemberProfile(imported);
           renderMemberProfile();
+          if (typeof renderHistoryTab === 'function') renderHistoryTab();
           alert("Profil et historique restaurés avec succès !");
         } catch (err) {
           alert("Impossible de lire ce fichier JSON.");
@@ -11224,7 +11347,13 @@
       if (!confirm("Voulez-vous vraiment réinitialiser votre historique de sessions et votre carnet d'erreurs pour l'UE {{UE_CODE}} ?")) {
         return;
       }
-      const empty = createEmptyMemberProfile(getActiveMemberEmail());
+      const activeEmail = getActiveMemberEmail();
+      const canonical = getCanonicalProfileEmail(activeEmail);
+      const empty = createEmptyMemberProfile(canonical);
+      const seedEntry = SEEDED_MEMBER_PROFILES && SEEDED_MEMBER_PROFILES[canonical];
+      if (seedEntry && seedEntry.seedHash) {
+        empty.appliedSeeds = [seedEntry.seedHash];
+      }
       saveMemberProfile(empty);
       renderMemberProfile();
       if (typeof renderHistoryTab === 'function') renderHistoryTab();
@@ -11238,7 +11367,7 @@
     let currentHistorySort = 'recent';
 
     function syncActiveQuizDraft() {
-      if (!activeQuiz || !activeQuiz.questions || activeQuiz.questions.length === 0) return;
+      if (!activeQuiz || activeQuiz.isCompleted || !activeQuiz.questions || activeQuiz.questions.length === 0) return;
       activeQuiz.draftId = activeQuiz.draftId || ('draft_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
 
       const now = Date.now();
