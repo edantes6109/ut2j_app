@@ -34,13 +34,19 @@ qcm_project/
 │   ├── docs/                # Documents de cours, annales corrigées et base Excel
 │   ├── scripts/             # Scripts de génération et maintenance de la base
 │   └── index.html           # Application web générée pour l'UE 303
-└── 304/                     # UE 304 — Psychologie Clinique & Psychopathologie
+├── 304/                     # UE 304 — Psychologie Clinique & Psychopathologie
+│   ├── ue.json              # Métadonnées de l'UE
+│   ├── config.json          # Configuration des chapitres et documents officiels
+│   ├── data/                # Bases de données JSON
+│   ├── docs/                # Documents de cours et base Excel
+│   ├── scripts/             # Scripts de maintenance
+│   └── index.html           # Application web générée pour l'UE 304
+└── ITA01/                   # ITA1A0LT — Italien Niveau A1A (SED LANSAD, Ch. 1 à 4)
     ├── ue.json              # Métadonnées de l'UE
-    ├── config.json          # Configuration des chapitres et documents officiels
-    ├── data/                # Bases de données JSON
-    ├── docs/                # Documents de cours et base Excel
-    ├── scripts/             # Scripts de maintenance
-    └── index.html           # Application web générée pour l'UE 304
+    ├── config.json          # Configuration des 4 chapitres et périmètre d'examen
+    ├── data/                # 50 QCM à choix multiples + 50 mots à compléter
+    ├── scripts/             # Scripts de génération de la base
+    └── index.html           # Application web générée pour l'Italien A1A
 ```
 
 > **Note** : Ne modifiez jamais les fichiers `<UE>/index.html` à la main : ils sont générés automatiquement par le script de build. Pour modifier l'interface, éditez `template/app.html` ; pour modifier les questions, éditez les fichiers du dossier `data/`.

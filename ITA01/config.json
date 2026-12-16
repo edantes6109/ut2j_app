@@ -1,0 +1,106 @@
+{
+  "open_questions_ui": {
+    "default_checked": true,
+    "label": "Mots à compléter (Textes à trous) ✏️",
+    "short_label": "Mots à compléter",
+    "description": "Complétez les phrases italiennes avec le mot, l'article, le pluriel ou le verbe conjugué exact (correction automatique)"
+  },
+  "parts": {
+    "part1": {
+      "icon": "🔤",
+      "title": "Partie 1 • Alphabet, Prononciation, Genre & Articles (Chapitres 1 & 2)"
+    },
+    "part2": {
+      "icon": "💬",
+      "title": "Partie 2 • Se Présenter, Auxiliaires & Présent de l'Indicatif (Chapitres 3 & 4)"
+    }
+  },
+  "categories": [
+    {
+      "id": "ch1",
+      "partNum": 1,
+      "title": "Chapitre 1 • L'alfabeto italiano e l'ortografia",
+      "short_pill": "🔤 Ch.1 Alphabet & Sons",
+      "description": "21 lettres + 5 lettres étrangères, accent tonique (tronche, piane, sdrucciole, bisdrucciole), accent graphique, prononciation et digrammes/trigrammes",
+      "filter_js": "t.includes('Ch. 1') || t.includes('Ch.1')"
+    },
+    {
+      "id": "ch2",
+      "partNum": 1,
+      "title": "Chapitre 2 • Il genere del nome in italiano",
+      "short_pill": "📘 Ch.2 Genre & Articles",
+      "description": "Genre et nombre des noms, noms invariables, pluriels particuliers/irréguliers, articles définis (il, lo, l', la, i, gli, le) et indéfinis (un, uno, una, un')",
+      "filter_js": "t.includes('Ch. 2') || t.includes('Ch.2')"
+    },
+    {
+      "id": "ch3",
+      "partNum": 2,
+      "title": "Chapitre 3 • Presentarsi !",
+      "short_pill": "👋 Ch.3 Presentarsi",
+      "description": "Formules de présentation et salutations (informelles/formelles), pronoms personnels sujets (Lei de politesse), auxiliaires essere et avere au présent",
+      "filter_js": "t.includes('Ch. 3') || t.includes('Ch.3')"
+    },
+    {
+      "id": "ch4",
+      "partNum": 2,
+      "title": "Chapitre 4 • Il presente dell'indicativo",
+      "short_pill": "⚡ Ch.4 Présent & Structures",
+      "description": "Verbes réguliers (-are, -ere, -ire, -isc-, -care/-gare), verbes irréguliers et modaux, verbes réfléchis (-si), négation, c'è / ci sono et mi piace / mi piacciono",
+      "filter_js": "t.includes('Ch. 4') || t.includes('Ch.4')"
+    }
+  ],
+  "official_documents": [
+    {
+      "id": "doc-ita-ch1",
+      "name": "Chapitre 1 (2026-2027) – L'alfabeto italiano e l'ortografia",
+      "filename": "IRIS-IT A1A 0LT-SI-2026-27.pdf (p. 7-11)",
+      "format": "10 QCM + 6 Mots à compléter",
+      "year": "2026-2027",
+      "session": "Chapitre 1 (Prof. Giuseppino Floris)",
+      "description": "Alphabet italien (21 lettres et 5 lettres empruntées), accents tonique et graphique (parole tronche, piane, sdrucciole, bisdrucciole), règles de prononciation et groupes de lettres."
+    },
+    {
+      "id": "doc-ita-ch2",
+      "name": "Chapitre 2 (2026-2027) – Il genere del nome & Gli articoli",
+      "filename": "IRIS-IT A1A 0LT-SI-2026-27.pdf (p. 12-18 & corrigés p. 59-61)",
+      "format": "14 QCM + 14 Mots à compléter",
+      "year": "2026-2027",
+      "session": "Chapitre 2 (Prof. Giuseppino Floris)",
+      "description": "Genre et terminaisons des noms, noms invariables, pluriels particuliers (-ca/-ga, -co/-go, -logo, -cia/-gia, -io/-ìo) et irréguliers, articles définis et indéfinis."
+    },
+    {
+      "id": "doc-ita-ch3",
+      "name": "Chapitre 3 (2026-2027) – Presentarsi ! Pronomi, Essere & Avere",
+      "filename": "IRIS-IT A1A 0LT-SI-2026-27.pdf (p. 19-23 & corrigés p. 61)",
+      "format": "11 QCM + 12 Mots à compléter",
+      "year": "2026-2027",
+      "session": "Chapitre 3 (Prof. Giuseppino Floris)",
+      "description": "Se présenter, salutations selon le degré de formalité, pronoms personnels sujets et usage du Lei de politesse, conjugaison et emplois de essere et avere."
+    },
+    {
+      "id": "doc-ita-ch4",
+      "name": "Chapitre 4 (2026-2027) – Il presente dell'indicativo",
+      "filename": "IRIS-IT A1A 0LT-SI-2026-27.pdf (p. 24-32 & corrigés p. 61-64, 67)",
+      "format": "15 QCM + 18 Mots à compléter",
+      "year": "2026-2027",
+      "session": "Chapitre 4 (Prof. Giuseppino Floris)",
+      "description": "Présent des verbes réguliers (-are, -ere, -ire, -isc-, -care/-gare), verbes irréguliers et modaux, verbes réfléchis, phrases négatives, c'è / ci sono et mi piace / mi piacciono."
+    }
+  ],
+  "ai": {
+    "discipline": "langue italienne (niveau A1A débutant)",
+    "prompt_instructions": "Questions conformes au polycopié officiel ITA1A0LT Italien Niveau A1A (Prof. Giuseppino Floris, SED LANSAD UT2J 2026-2027) portant strictement sur les Chapitres 1 à 4 : 1. L'alfabeto italiano e l'ortografia (alphabet, accents, prononciation, digrammes/trigrammes) ; 2. Il genere del nome in italiano (genre, pluriels réguliers/particuliers/irréguliers, articles définis et indéfinis) ; 3. Presentarsi ! (salutations formelles/informelles, pronoms sujets, Lei de politesse, auxiliaires essere et avere) ; 4. Il presente dell'indicativo (verbes réguliers -are/-ere/-ire/-isc-, verbes irréguliers et modaux, verbes réfléchis, phrase négative, c'è/ci sono, mi piace/mi piacciono)."
+  },
+  "exam_perimeter": {
+    "title": "Périmètre de l'Examen – Italien Niveau A1A (ITA1A0LT • G. Floris) : Chapitres 1 à 4 inclus",
+    "badge_right": "🇮🇹 50 QCM + 50 Mots à compléter",
+    "part1_icon": "🔤",
+    "part1_label": "Chapitres 1 & 2 • Alphabet, Prononciation, Noms & Articles",
+    "part1_included": "Ch. 1 : Alphabet (21 lettres + j, k, w, x, y), accent tonique (tronche, piane, sdrucciole, bisdrucciole) et graphique (grave/aigu), prononciation (c, g, h, qu, s, z) et groupes de lettres (gl/gli, ch/gh, sc/sci, gn) • Ch. 2 : Genre et pluriel des noms (dont cas particuliers et irréguliers), articles définis (il, lo, l', la, i, gli, le) et indéfinis (un, uno, una, un').",
+    "part1_excluded": "Les Chapitres 5 (Gli aggettivi bello/quello) et 6 (Le preposizioni semplici, articolate e improprie) ne font pas partie des 4 premiers chapitres.",
+    "part2_icon": "💬",
+    "part2_label": "Chapitres 3 & 4 • Se présenter, Auxiliaires & Présent de l'indicatif",
+    "part2_included": "Ch. 3 : Se présenter (Io sono, Mi chiamo, avere pour l'âge), salutations formelles/informelles, pronoms sujets (omission, Lei de politesse), auxiliaires essere et avere • Ch. 4 : Présent régulier (-are, -ere, -ire sans/avec -isc-, -care/-gare), verbes irréguliers & modaux (andare, fare, stare, venire, uscire, dire, potere, volere, dovere, sapere, bere), verbes réfléchis (-si), négation (non, nessuno, niente...), c'è/ci sono et mi piace/mi piacciono.",
+    "part2_excluded": "Les Chapitres 7 à 10 (I numeri, La descrizione fisica, L'imperfetto, Il passato prossimo) sont hors périmètre de cet examen."
+  }
+}

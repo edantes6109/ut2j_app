@@ -308,6 +308,12 @@ def build_ue(code):
     categories = course_cfg.get("categories", [])
     official_docs = course_cfg.get("official_documents", [])
     ai_cfg = course_cfg.get("ai", {})
+    open_ui_cfg = course_cfg.get("open_questions_ui", {})
+
+    open_type_label = open_ui_cfg.get("label", "Questions ouvertes ✍️")
+    open_type_short_label = open_ui_cfg.get("short_label", "Questions ouvertes")
+    open_type_desc = open_ui_cfg.get("description", "Questions rédactionnelles notées sur barème officiel (4 à 12 pts)")
+    open_default_checked = bool(open_ui_cfg.get("default_checked", False))
 
     part1_title = parts_cfg.get("part1", {}).get("title", "Partie 1")
     part1_icon = parts_cfg.get("part1", {}).get("icon", "🧠")
@@ -465,6 +471,11 @@ def build_ue(code):
         "{{AI_PROMPT_INSTRUCTIONS}}": esc(ai_instructions),
         "{{EXAM_PERIMETER_HTML}}": exam_perimeter_html,
         "{{EXAM_PERIMETER_EXCLUDE_JS}}": js_json(exam_perimeter_exclude),
+        "{{OPEN_TYPE_LABEL}}": esc(open_type_label),
+        "{{OPEN_TYPE_SHORT_LABEL}}": esc(open_type_short_label),
+        "{{OPEN_TYPE_DESC}}": esc(open_type_desc),
+        "{{OPEN_DEFAULT_CHECKED_JS}}": "true" if open_default_checked else "false",
+        "{{OPEN_DEFAULT_CHECKED_ATTR}}": "checked" if open_default_checked else "",
     }
     for token, value in substitutions.items():
         page = page.replace(token, value)
@@ -492,17 +503,21 @@ def build_landing(ues):
     cards = []
     all_hashes = []
     seen_hashes = set()
+    ue_hashes_map = {}
     hub_seeded_profiles = {}
     for code in ues:
         ue_dir = os.path.join(ROOT, code)
         seeded_for_ue = load_seeded_profiles(ue_dir, code)
         if seeded_for_ue:
             hub_seeded_profiles[code] = seeded_for_ue
+        code_hashes = []
         for u in read_allowed_users(ue_dir):
             h = hashlib.sha256(f"{u['email']}:{u['pin']}".encode("utf-8")).hexdigest()
+            code_hashes.append(h)
             if h not in seen_hashes:
                 seen_hashes.add(h)
                 all_hashes.append(h)
+        ue_hashes_map[code] = code_hashes
 
         cfg = load_json(os.path.join(ROOT, code, "ue.json"))
         course_cfg = load_json(os.path.join(ROOT, code, "config.json"), default={})
@@ -515,18 +530,21 @@ def build_landing(ues):
 
         title = html_lib.escape(cfg.get("title", f"UE {code}"))
         level = html_lib.escape(cfg.get("level", "L2 Psychologie"))
-        icon = "👶" if code == "301" else ("📊" if code == "303" else ("🧠" if code == "304" else "📚"))
+        default_icon = "👶" if code == "301" else ("📊" if code == "303" else ("🧠" if code == "304" else ("🇮🇹" if code.upper().startswith("ITA") else "📚")))
+        icon = html_lib.escape(cfg.get("icon", default_icon))
+        sessions_label = html_lib.escape(cfg.get("sessions_label", f"{total_sessions} sessions d'annales"))
+        badge_text = html_lib.escape(cfg.get("badge", f"UE {code}"))
 
         cards.append(f"""
       <div class="card-wrapper" data-ue-code="{html_lib.escape(code)}" data-total-q="{total_q}">
         <a class="card" href="./{html_lib.escape(code)}/index.html">
           <div class="card-header">
-            <span class="badge">UE {html_lib.escape(code)}</span>
+            <span class="badge">{badge_text}</span>
             <span class="icon">{icon}</span>
           </div>
           <div class="title">{title}</div>
           <div class="meta">
-            <span>{level}</span> • <span>{total_q} questions</span> • <span>{total_sessions} sessions d'annales</span>
+            <span>{level}</span> • <span>{total_q} questions</span> • <span>{sessions_label}</span>
           </div>
           <div class="ue-progress-strip" id="ue-progress-{html_lib.escape(code)}">
             <div class="ue-progress-top">
@@ -551,6 +569,7 @@ def build_landing(ues):
 
     cards_html = "\n".join("      " + c for c in cards).strip()
     hashes_js = json.dumps(all_hashes, ensure_ascii=False)
+    ue_hashes_js = json.dumps(ue_hashes_map, ensure_ascii=False)
     ues_js = json.dumps(list(ues), ensure_ascii=False)
     hub_seeded_js = json.dumps(hub_seeded_profiles, ensure_ascii=False).replace("</", "<\\/")
     page = """<!DOCTYPE html>
@@ -964,7 +983,7 @@ def build_landing(ues):
       <span class="auth-badge">Portail Privé • L2 Psychologie UT2J</span>
       <h2 class="auth-title">Connexion Membre</h2>
       <p class="auth-desc">
-        Identifiez-vous une seule fois pour accéder à votre profil global, vos statistiques et vos espaces d'entraînement <strong>UE 301</strong>, <strong>UE 303</strong> &amp; <strong>UE 304</strong>.
+        Identifiez-vous une seule fois pour accéder à votre profil global, vos statistiques et vos espaces d'entraînement autorisés.
       </p>
     </div>
 
@@ -1040,6 +1059,7 @@ def build_landing(ues):
 
   <script>
     const ALLOWED_CREDENTIAL_HASHES = {{ALLOWED_HASHES}};
+    const UE_ALLOWED_HASHES = {{UE_ALLOWED_HASHES_JS}};
     const AVAILABLE_UES = {{AVAILABLE_UES}};
     let activeHubEmail = '';
     let activeHubPin = '';
@@ -1126,6 +1146,15 @@ def build_landing(ues):
       return ALLOWED_CREDENTIAL_HASHES.includes(sha256Sync(e + ':' + p));
     }
 
+    function isAuthorizedForUe(code, email, pin) {
+      const ueHashes = UE_ALLOWED_HASHES && UE_ALLOWED_HASHES[code];
+      if (!ueHashes || ueHashes.length === 0) return true;
+      const e = normalizeEmail(email);
+      const p = normalizePin(pin);
+      if (!e || !p) return false;
+      return ueHashes.includes(sha256Sync(e + ':' + p));
+    }
+
     function persistHubAuth(email, pin) {
       const e = normalizeEmail(email);
       const p = normalizePin(pin);
@@ -1135,8 +1164,13 @@ def build_landing(ues):
         localStorage.setItem('ut2j_auth_email', e);
         localStorage.setItem('ut2j_auth_pin', p);
         AVAILABLE_UES.forEach(code => {
-          localStorage.setItem('ue' + code + '_auth_email', e);
-          localStorage.setItem('ue' + code + '_auth_pin', p);
+          if (isAuthorizedForUe(code, e, p)) {
+            localStorage.setItem('ue' + code + '_auth_email', e);
+            localStorage.setItem('ue' + code + '_auth_pin', p);
+          } else {
+            localStorage.removeItem('ue' + code + '_auth_email');
+            localStorage.removeItem('ue' + code + '_auth_pin');
+          }
         });
       } catch (err) {}
     }
@@ -1146,7 +1180,7 @@ def build_landing(ues):
       const urlParams = new URLSearchParams(window.location.search);
       const nextUe = urlParams.get('next_ue');
       const liveCode = urlParams.get('live');
-      if (nextUe && AVAILABLE_UES.includes(nextUe)) {
+      if (nextUe && AVAILABLE_UES.includes(nextUe) && isAuthorizedForUe(nextUe, activeHubEmail, activeHubPin)) {
         let target = './' + nextUe + '/index.html';
         const q = new URLSearchParams();
         if (activeHubEmail && activeHubPin) {
@@ -1163,6 +1197,12 @@ def build_landing(ues):
       const main = document.getElementById('hub-main-content');
       if (gate) gate.style.display = 'none';
       if (main) main.style.display = 'block';
+
+      document.querySelectorAll('.card-wrapper').forEach(wrap => {
+        const code = wrap.getAttribute('data-ue-code');
+        const allowed = isAuthorizedForUe(code, activeHubEmail, activeHubPin);
+        wrap.style.display = allowed ? '' : 'none';
+      });
 
       document.querySelectorAll('a.card').forEach(a => {
         const baseHref = a.getAttribute('href').split('?')[0];
@@ -1351,6 +1391,7 @@ def build_landing(ues):
 
       document.querySelectorAll('.card-wrapper').forEach(wrap => {
         const code = wrap.getAttribute('data-ue-code');
+        if (!isAuthorizedForUe(code, activeHubEmail, activeHubPin)) return;
         const totalQ = parseInt(wrap.getAttribute('data-total-q') || '0', 10) || 1;
         const storageKey = `ut2j_profile_v1_${code}_${normEmail}`;
         let profile = null;
@@ -1515,18 +1556,17 @@ def build_landing(ues):
         return;
       }
 
-      const savedEmail = normalizeEmail(
-        localStorage.getItem('ut2j_auth_email') ||
-        localStorage.getItem('ue301_auth_email') ||
-        localStorage.getItem('ue303_auth_email') ||
-        localStorage.getItem('ue304_auth_email') || ''
-      );
-      const savedPin = normalizePin(
-        localStorage.getItem('ut2j_auth_pin') ||
-        localStorage.getItem('ue301_auth_pin') ||
-        localStorage.getItem('ue303_auth_pin') ||
-        localStorage.getItem('ue304_auth_pin') || ''
-      );
+      let rawSavedEmail = localStorage.getItem('ut2j_auth_email') || '';
+      let rawSavedPin = localStorage.getItem('ut2j_auth_pin') || '';
+      if (!rawSavedEmail || !rawSavedPin) {
+        for (const c of AVAILABLE_UES) {
+          const ce = localStorage.getItem('ue' + c + '_auth_email');
+          const cp = localStorage.getItem('ue' + c + '_auth_pin');
+          if (ce && cp) { rawSavedEmail = ce; rawSavedPin = cp; break; }
+        }
+      }
+      const savedEmail = normalizeEmail(rawSavedEmail);
+      const savedPin = normalizePin(rawSavedPin);
 
       if (savedEmail && savedPin && isAuthorizedOnHub(savedEmail, savedPin)) {
         unlockHubPortal(savedEmail, savedPin);
@@ -1545,7 +1585,7 @@ def build_landing(ues):
   </script>
 </body>
 </html>
-""".replace("{{CARDS}}", cards_html).replace("{{ALLOWED_HASHES}}", hashes_js).replace("{{AVAILABLE_UES}}", ues_js).replace("{{HUB_SEEDED_PROFILES_JS}}", hub_seeded_js)
+""".replace("{{CARDS}}", cards_html).replace("{{ALLOWED_HASHES}}", hashes_js).replace("{{UE_ALLOWED_HASHES_JS}}", ue_hashes_js).replace("{{AVAILABLE_UES}}", ues_js).replace("{{HUB_SEEDED_PROFILES_JS}}", hub_seeded_js)
     with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
     print(f"\nGenerated landing page index.html listing: {', '.join(ues)}")
@@ -1561,7 +1601,7 @@ def main():
             sys.exit(f"❌ Unknown UE '{code}'. Available: {', '.join(available)}")
     for code in (requested or available):
         build_ue(code)
-    build_landing(requested or available)
+    build_landing(available)
 
 
 if __name__ == "__main__":

@@ -409,7 +409,7 @@
       <span class="auth-badge">Portail Privé • L2 Psychologie UT2J</span>
       <h2 class="auth-title">Connexion Membre</h2>
       <p class="auth-desc">
-        Identifiez-vous une seule fois pour accéder à votre profil global, vos statistiques et vos espaces d'entraînement <strong>UE 301</strong>, <strong>UE 303</strong> &amp; <strong>UE 304</strong>.
+        Identifiez-vous une seule fois pour accéder à votre profil global, vos statistiques et vos espaces d'entraînement autorisés.
       </p>
     </div>
 
@@ -483,7 +483,7 @@
           </div>
           <div class="title">Psychologie du Développement</div>
           <div class="meta">
-            <span>L2 Psychologie</span> • <span>284 questions</span> • <span>19 sessions d'annales</span>
+            <span>L2 Psychologie</span> • <span>284 questions</span> • <span>19 sessions d&#x27;annales</span>
           </div>
           <div class="ue-progress-strip" id="ue-progress-301">
             <div class="ue-progress-top">
@@ -512,7 +512,7 @@
           </div>
           <div class="title">Statistiques en Psychologie</div>
           <div class="meta">
-            <span>L2 Psychologie</span> • <span>172 questions</span> • <span>10 sessions d'annales</span>
+            <span>L2 Psychologie</span> • <span>172 questions</span> • <span>10 sessions d&#x27;annales</span>
           </div>
           <div class="ue-progress-strip" id="ue-progress-303">
             <div class="ue-progress-top">
@@ -541,7 +541,7 @@
           </div>
           <div class="title">Psychologie Clinique &amp; Psychopathologies Plurielles</div>
           <div class="meta">
-            <span>L2 Psychologie</span> • <span>285 questions</span> • <span>16 sessions d'annales</span>
+            <span>L2 Psychologie</span> • <span>285 questions</span> • <span>16 sessions d&#x27;annales</span>
           </div>
           <div class="ue-progress-strip" id="ue-progress-304">
             <div class="ue-progress-top">
@@ -562,6 +562,35 @@
           </div>
         </a>
       </div>
+      <div class="card-wrapper" data-ue-code="ITA01" data-total-q="100">
+        <a class="card" href="./ITA01/index.html">
+          <div class="card-header">
+            <span class="badge">ITA1A0LT</span>
+            <span class="icon">🇮🇹</span>
+          </div>
+          <div class="title">Italien : Niveau A1A (SED LANSAD)</div>
+          <div class="meta">
+            <span>L2 S3 • LANSAD</span> • <span>100 questions</span> • <span>Chapitres 1 à 4</span>
+          </div>
+          <div class="ue-progress-strip" id="ue-progress-ITA01">
+            <div class="ue-progress-top">
+              <span id="ue-cov-text-ITA01">Votre avancement : 0% (0/100)</span>
+              <span class="ue-avg" id="ue-avg-text-ITA01">Aucun test</span>
+            </div>
+            <div class="ue-bar-bg">
+              <div class="ue-bar-fill" id="ue-bar-ITA01" style="width: 0%"></div>
+            </div>
+            <div class="ue-progress-bottom">
+              <span class="ue-err-label" id="ue-err-text-ITA01">✨ Prêt à démarrer vos révisions</span>
+              <span class="ue-profile-link" onclick="openUeProfile(event, 'ITA01')">Mon Profil →</span>
+            </div>
+          </div>
+          <div class="action">
+            <span>Accéder aux révisions</span>
+            <span>→</span>
+          </div>
+        </a>
+      </div>
     </div>
 
     <footer>
@@ -571,7 +600,8 @@
 
   <script>
     const ALLOWED_CREDENTIAL_HASHES = ["1cd886681f5317268ea85c2a71e1a7725dc358c00dd01bfa174eb2e958cfde57", "cd1a7b935298df7e843e18daf04fabf0c0cfe7d0de02d598a73b9ac5c4a2ff5e", "4cfd05f39dc394883800df52d23ef5b8d1d804f2f6970a5e08dd8a962158329c", "21b90a74a9caaf8244ea0a8a0b1b27fcf0a14e1a8d9fa383e64648bf466c9b2e", "8c8cd0c52ede6fa1d466b2da9606dc3014c473db60f3fd10e41bf8ecea78c80e", "79d3ca63bf47b21ffef50f388bde0684b59c4196bbf8d99991199da1870bcd5d"];
-    const AVAILABLE_UES = ["301", "303", "304"];
+    const UE_ALLOWED_HASHES = {"301": ["1cd886681f5317268ea85c2a71e1a7725dc358c00dd01bfa174eb2e958cfde57", "cd1a7b935298df7e843e18daf04fabf0c0cfe7d0de02d598a73b9ac5c4a2ff5e", "4cfd05f39dc394883800df52d23ef5b8d1d804f2f6970a5e08dd8a962158329c", "21b90a74a9caaf8244ea0a8a0b1b27fcf0a14e1a8d9fa383e64648bf466c9b2e", "8c8cd0c52ede6fa1d466b2da9606dc3014c473db60f3fd10e41bf8ecea78c80e", "79d3ca63bf47b21ffef50f388bde0684b59c4196bbf8d99991199da1870bcd5d"], "303": ["1cd886681f5317268ea85c2a71e1a7725dc358c00dd01bfa174eb2e958cfde57", "cd1a7b935298df7e843e18daf04fabf0c0cfe7d0de02d598a73b9ac5c4a2ff5e", "4cfd05f39dc394883800df52d23ef5b8d1d804f2f6970a5e08dd8a962158329c", "21b90a74a9caaf8244ea0a8a0b1b27fcf0a14e1a8d9fa383e64648bf466c9b2e", "8c8cd0c52ede6fa1d466b2da9606dc3014c473db60f3fd10e41bf8ecea78c80e", "79d3ca63bf47b21ffef50f388bde0684b59c4196bbf8d99991199da1870bcd5d"], "304": ["1cd886681f5317268ea85c2a71e1a7725dc358c00dd01bfa174eb2e958cfde57", "cd1a7b935298df7e843e18daf04fabf0c0cfe7d0de02d598a73b9ac5c4a2ff5e", "4cfd05f39dc394883800df52d23ef5b8d1d804f2f6970a5e08dd8a962158329c", "21b90a74a9caaf8244ea0a8a0b1b27fcf0a14e1a8d9fa383e64648bf466c9b2e", "8c8cd0c52ede6fa1d466b2da9606dc3014c473db60f3fd10e41bf8ecea78c80e", "79d3ca63bf47b21ffef50f388bde0684b59c4196bbf8d99991199da1870bcd5d"], "ITA01": ["1cd886681f5317268ea85c2a71e1a7725dc358c00dd01bfa174eb2e958cfde57", "cd1a7b935298df7e843e18daf04fabf0c0cfe7d0de02d598a73b9ac5c4a2ff5e", "4cfd05f39dc394883800df52d23ef5b8d1d804f2f6970a5e08dd8a962158329c"]};
+    const AVAILABLE_UES = ["301", "303", "304", "ITA01"];
     let activeHubEmail = '';
     let activeHubPin = '';
 
@@ -657,6 +687,15 @@
       return ALLOWED_CREDENTIAL_HASHES.includes(sha256Sync(e + ':' + p));
     }
 
+    function isAuthorizedForUe(code, email, pin) {
+      const ueHashes = UE_ALLOWED_HASHES && UE_ALLOWED_HASHES[code];
+      if (!ueHashes || ueHashes.length === 0) return true;
+      const e = normalizeEmail(email);
+      const p = normalizePin(pin);
+      if (!e || !p) return false;
+      return ueHashes.includes(sha256Sync(e + ':' + p));
+    }
+
     function persistHubAuth(email, pin) {
       const e = normalizeEmail(email);
       const p = normalizePin(pin);
@@ -666,8 +705,13 @@
         localStorage.setItem('ut2j_auth_email', e);
         localStorage.setItem('ut2j_auth_pin', p);
         AVAILABLE_UES.forEach(code => {
-          localStorage.setItem('ue' + code + '_auth_email', e);
-          localStorage.setItem('ue' + code + '_auth_pin', p);
+          if (isAuthorizedForUe(code, e, p)) {
+            localStorage.setItem('ue' + code + '_auth_email', e);
+            localStorage.setItem('ue' + code + '_auth_pin', p);
+          } else {
+            localStorage.removeItem('ue' + code + '_auth_email');
+            localStorage.removeItem('ue' + code + '_auth_pin');
+          }
         });
       } catch (err) {}
     }
@@ -677,7 +721,7 @@
       const urlParams = new URLSearchParams(window.location.search);
       const nextUe = urlParams.get('next_ue');
       const liveCode = urlParams.get('live');
-      if (nextUe && AVAILABLE_UES.includes(nextUe)) {
+      if (nextUe && AVAILABLE_UES.includes(nextUe) && isAuthorizedForUe(nextUe, activeHubEmail, activeHubPin)) {
         let target = './' + nextUe + '/index.html';
         const q = new URLSearchParams();
         if (activeHubEmail && activeHubPin) {
@@ -694,6 +738,12 @@
       const main = document.getElementById('hub-main-content');
       if (gate) gate.style.display = 'none';
       if (main) main.style.display = 'block';
+
+      document.querySelectorAll('.card-wrapper').forEach(wrap => {
+        const code = wrap.getAttribute('data-ue-code');
+        const allowed = isAuthorizedForUe(code, activeHubEmail, activeHubPin);
+        wrap.style.display = allowed ? '' : 'none';
+      });
 
       document.querySelectorAll('a.card').forEach(a => {
         const baseHref = a.getAttribute('href').split('?')[0];
@@ -882,6 +932,7 @@
 
       document.querySelectorAll('.card-wrapper').forEach(wrap => {
         const code = wrap.getAttribute('data-ue-code');
+        if (!isAuthorizedForUe(code, activeHubEmail, activeHubPin)) return;
         const totalQ = parseInt(wrap.getAttribute('data-total-q') || '0', 10) || 1;
         const storageKey = `ut2j_profile_v1_${code}_${normEmail}`;
         let profile = null;
@@ -1046,18 +1097,17 @@
         return;
       }
 
-      const savedEmail = normalizeEmail(
-        localStorage.getItem('ut2j_auth_email') ||
-        localStorage.getItem('ue301_auth_email') ||
-        localStorage.getItem('ue303_auth_email') ||
-        localStorage.getItem('ue304_auth_email') || ''
-      );
-      const savedPin = normalizePin(
-        localStorage.getItem('ut2j_auth_pin') ||
-        localStorage.getItem('ue301_auth_pin') ||
-        localStorage.getItem('ue303_auth_pin') ||
-        localStorage.getItem('ue304_auth_pin') || ''
-      );
+      let rawSavedEmail = localStorage.getItem('ut2j_auth_email') || '';
+      let rawSavedPin = localStorage.getItem('ut2j_auth_pin') || '';
+      if (!rawSavedEmail || !rawSavedPin) {
+        for (const c of AVAILABLE_UES) {
+          const ce = localStorage.getItem('ue' + c + '_auth_email');
+          const cp = localStorage.getItem('ue' + c + '_auth_pin');
+          if (ce && cp) { rawSavedEmail = ce; rawSavedPin = cp; break; }
+        }
+      }
+      const savedEmail = normalizeEmail(rawSavedEmail);
+      const savedPin = normalizePin(rawSavedPin);
 
       if (savedEmail && savedPin && isAuthorizedOnHub(savedEmail, savedPin)) {
         unlockHubPortal(savedEmail, savedPin);
