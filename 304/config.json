@@ -211,6 +211,15 @@
       "year": "2025-2026",
       "session": "Recueil Textes TD 1 à 4",
       "description": "Questions approfondies sur les textes intégraux du polycopié de TD (jusqu'au TD 4 inclus au partiel) : Freud (XVIIe Leçon, cas de la tache d'encre et du cérémonial du coucher), Metz & Thevenot (cas Bertrand), cas de Mme L., cas de Vincent et Président Schreber."
+    },
+    {
+      "id": "doc-td-qcm7-methode-clinique",
+      "name": "TD / CM – Questions types : Méthode clinique & évaluation (QCM 7)",
+      "filename": "questions_tyepe_methode_clinique.rtf",
+      "format": "30 QCM",
+      "year": "2025-2026",
+      "session": "QCM 7 – Entraînement Partie 2 (CM3/TD3)",
+      "description": "30 QCM d'entraînement sur les méthodes d'évaluation psychologique (évaluation en entonnoir, étude de cas, entretiens non structuré/semi-structuré/structuré et anamnestique, Shea, examen de l'état mental, tests projectifs/personnalité/QI/neuropsychologiques, échelles et observation)."
     }
   ],
   "ai": {
