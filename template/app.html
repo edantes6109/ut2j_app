@@ -7405,7 +7405,13 @@
 
       // Strip redundant leading prefixes like "Exact :", "Faux :", "C'est exact :", "Vrai :", etc.
       // to avoid repeating "exacte : Exact :" or "fausse : Faux :" in the UI
-      let cleaned = raw.replace(/^(?:(?:c['’]est\s+)?(?:exact(?:ement)?|vrai|correct(?:ement)?|faux|inexact|incorrect)|justification|explication(?:\s+de\s+l'erreur)?)\s*(?:\([^)]*\))?\s*[:.,-]?\s*/i, '').trim();
+      let cleaned = raw.replace(/^(?:(?:c['’]est\s+)?(?:exact(?:ement)?|vrai|correct(?:ement)?|faux|inexact|incorrect)|justification|explication(?:\s+de\s+l'erreur)?)\s*[:.,-]\s*/i, '').trim();
+      if (cleaned === raw) {
+        const parenMatch = raw.match(/^(?:(?:c['’]est\s+)?(?:exact(?:ement)?|vrai|correct(?:ement)?|faux|inexact|incorrect))\s*\(([^)]+)\)\s*[:.,-]?\s*(.*)$/i);
+        if (parenMatch) {
+          cleaned = parenMatch[2] ? `${parenMatch[1]} — ${parenMatch[2]}` : parenMatch[1];
+        }
+      }
 
       if (!cleaned) {
         return isCorrect
