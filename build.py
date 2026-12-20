@@ -57,14 +57,16 @@ def build_dark_css():
 
     surfaces = {
         "bg-white": "#1e293b", "bg-slate-50": "#0f172a", "bg-slate-100": "#1e293b",
+        "bg-slate-100/80": "rgba(30,41,59,.85)",
         "bg-slate-200": "#334155", "bg-slate-300": "#475569",
-        "bg-white/80": "rgba(15,23,42,.7)", "bg-white/90": "rgba(15,23,42,.75)",
-        "bg-white/95": "rgba(30,41,59,.95)",
+        "bg-white/80": "rgba(15,23,42,.7)", "bg-white/85": "rgba(15,23,42,.75)",
+        "bg-white/90": "rgba(15,23,42,.75)", "bg-white/95": "rgba(30,41,59,.95)",
     }
     for t, c in surfaces.items():
         add(tok(t), f"background-color:{c}")
     for t, c in {"hover:bg-slate-50": "#273449", "hover:bg-slate-100": "#273449",
-                 "hover:bg-slate-200": "#3b4a61"}.items():
+                 "hover:bg-slate-100/80": "#273449", "hover:bg-slate-200": "#3b4a61",
+                 "hover:bg-slate-300": "#475569"}.items():
         add(tok(t) + ":hover", f"background-color:{c}")
     for t in ("bg-slate-50/40", "bg-slate-50/50", "bg-slate-50/70", "hover:bg-slate-50/70", "hover:bg-slate-50/80"):
         add(tok(t) + (":hover" if t.startswith("hover:") else ""), "background-color:rgba(15,23,42,.55)")
@@ -75,7 +77,7 @@ def build_dark_css():
             "purple": "168,85,247", "rose": "244,63,94", "blue": "59,130,246"}
     for hue, rgb in hues.items():
         for shade, alpha in (("50", .12), ("100", .2), ("200", .3)):
-            names = [f"bg-{hue}-{shade}"] + [f"bg-{hue}-{shade}/{a}" for a in (20, 40, 50, 60, 70, 80)]
+            names = [f"bg-{hue}-{shade}"] + [f"bg-{hue}-{shade}/{a}" for a in (20, 30, 40, 50, 60, 70, 80, 90, 95)]
             for n in names:
                 add(tok(n), f"background-color:rgba({rgb},{alpha})")
                 add(tok("hover:" + n) + ":hover", f"background-color:rgba({rgb},{alpha + .08})")
@@ -91,10 +93,13 @@ def build_dark_css():
     for t, c in texts.items():
         add(tok(t) + (":hover" if t.startswith("hover:") else ""), f"color:{c}")
     light = {"amber": "#fcd34d", "emerald": "#6ee7b7", "indigo": "#a5b4fc",
-             "purple": "#d8b4fe", "rose": "#fda4af"}
+             "purple": "#d8b4fe", "rose": "#fda4af", "blue": "#93c5fd"}
+    bright = {"amber": "#fef3c7", "emerald": "#d1fae5", "indigo": "#e0e7ff",
+              "purple": "#f3e8ff", "rose": "#ffe4e6", "blue": "#dbeafe"}
     for hue, c in light.items():
-        for shade in ("600", "700", "800", "900", "950"):
+        for shade in ("600", "700", "800", "900"):
             add(tok(f"text-{hue}-{shade}"), f"color:{c}")
+        add(tok(f"text-{hue}-950"), f"color:{bright[hue]}")
     for n in ("hover:text-indigo-800", "hover:text-rose-800"):
         add(tok(n) + ":hover", "color:#e0e7ff")
 
